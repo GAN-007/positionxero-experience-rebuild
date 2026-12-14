@@ -152,7 +152,7 @@ export class Engine {
   quad(p, target) { this.r.setRenderTarget(target); this.r.render(p.scene, p.cam); }
 
   frame() {
-    const dt = Math.min(this.clock.getDelta(), 1 / 30), t = this.clock.elapsedTime, S = this.scroll, L = this.L, n = this.media.count;
+    const elapsed = this.clock.getDelta(), dt = Math.min(elapsed, 1 / 30), t = this.clock.elapsedTime, S = this.scroll, L = this.L, n = this.media.count;
     this.A.update(dt); L.update(dt);
     const title = L.set('title', S.worksTitle, .3);
     const wp = L.set('wp', S.worksProgress, 1), steps = wp * (n + 1);
@@ -182,7 +182,7 @@ export class Engine {
     const p = this.prism;
     p.u.uVisionRot.value = vRot; p.u.uServiceRot.value = sRot; p.setDive(sRot);
     p.scale.setScalar(this.portrait ? 2.7 : 4);
-    p.update(dt);
+    p.update(elapsed);
 
     // how much of the view the unfolding light plane covers
     const z = 1 + Math.pow(sRot, 1.2) * 7, hw = 4 * this.camera.aspect / z, hh = 4 / z;

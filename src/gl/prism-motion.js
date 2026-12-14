@@ -13,7 +13,7 @@ export class PrismMotion {
     this.yawSpeed = reducedMotion ? 0 : IDLE_YAW_SPEED;
     this.yawKick = 0; this.pitchKick = 0;
     this.pointer = null; this.quiet = Infinity;
-    this.alignment = null;
+    this.alignment = null; this.lock = 0;
   }
   resetPointer() { this.pointer = null; this.quiet = Infinity; }
   pointerMove(x, y, seconds) {
@@ -43,18 +43,26 @@ export class PrismMotion {
     // The light-plane transition needs an aligned cut. It is the only
     // authored override; ordinary scroll does not alter idle direction.
     const lock = smooth(dive / .32);
+    const prevLock = this.lock;
+    this.lock = lock;
     if (lock > 0 && this.alignment === null) {
-      this.alignment = Math.round(this.yaw / TAU) * TAU;
+      // Never wind the idle X backwards to align the cinematic cut.
+      this.alignment = Math.ceil(this.yaw / TAU) * TAU;
     }
-    if (lock === 0 && this.alignment !== null) {
-      this.alignment = null;
-    }
+    if (lock === 0) this.alignment = null;
     const targetSpeed = this.quiet <= .12 ? this.yawKick : IDLE_YAW_SPEED + this.yawKick;
-    this.yawSpeed = approach(this.yawSpeed, targetSpeed, 10, dt);
-    this.yaw += this.yawSpeed * dt * (1 - lock);
+    this.yawSpeed = approach(this.yawSpeed, lock > 0 ? IDLE_YAW_SPEED : targetSpeed, 10, dt);
+    if (this.alignment === null) {
+      this.yaw += this.yawSpeed * dt;
+    } else {
+      // Advance to the next forward face-on angle as the cut opens.
+      // Keep the advanced angle when the user reverses the scroll.
+      const distance = Math.max(0, this.alignment - this.yaw);
+      const fraction = clamp((lock - prevLock) / Math.max(1 - prevLock, 1e-6), 0, 1);
+      this.yaw += Math.min(distance, Math.max(distance * fraction, IDLE_YAW_SPEED * dt * (1 - lock)));
+    }
     this.pitch = clamp(approach(this.pitch, 0, 2.2, dt) + this.pitchKick * dt * (1 - lock), -.85, .85);
     if (lock === 0 && Math.abs(this.yaw) > TAU * 16) this.yaw %= TAU;
-    const yaw = this.alignment === null ? this.yaw : this.yaw + (this.alignment - this.yaw) * lock;
-    return { yaw, pitch: this.pitch * (1 - lock) };
+    return { yaw: this.yaw, pitch: this.pitch * (1 - lock) };
   }
 }
