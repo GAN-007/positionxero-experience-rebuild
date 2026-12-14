@@ -36,7 +36,7 @@ void main(){
     vec2 ripple = sin(r * PI) * normalize(c + 1e-6) * .1;
     vec2 su = (vUv - .5) * (.5 + uLoaded * .5) + .5 - ripple;
     vec3 sc = texture2D(uScene, su).rgb + texture2D(uBloom, su).rgb * .25;
-    vec4 th = texture2D(uThumbs, su); sc = mix(sc, th.rgb, th.a);
+    vec4 th = texture2D(uThumbs, su); sc = mix(sc, th.rgb, th.a * uThumbsA);
     vec2 lu = vUv - ripple - .5; float mask = 1.;
     if (uAspect > 1.) { lu.y /= uAspect; lu /= .8; mask = smoothstep(.5, .4, abs(lu.x)); } else lu.x *= uAspect;
     col = mix(texture2D(uLoader, lu + .5).rgb * mask, sc * 1.3, smoothstep(0., .5, r));
