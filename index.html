@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>What We Can Build | Position Xero (rebuild)</title>
+<meta name="description" content="A from-scratch rebuild of the Position Xero scroll-driven 3D experience page." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#ledger">Skip to content</a>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+  <canvas id="loader-canvas"></canvas>
+  <p class="loader__line">Web development &amp; SEO for service businesses.</p>
+  <div class="loader__bar"><span id="loader-bar"></span></div>
+</div>
+
+<!-- Fixed layers -->
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="trail" aria-hidden="true"></canvas>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z"/></svg><span>POSITION XERO</span></a>
+  <nav class="top__nav" aria-label="Primary">
+    <a href="#ledger">Packages</a><a href="#blog">Blog</a><a href="#works" data-jump="works">Work</a><a href="#founders">About</a><a href="#cognexa" data-jump="cognexa">Cognexa</a>
+  </nav>
+  <a class="pill pill--heat" href="#cta">WhatsApp us</a>
+</header>
+
+<nav class="chapters" id="chapters" aria-label="Chapters">
+  <button data-to="kv">Demand</button>
+  <button data-to="works">Proof</button>
+  <button data-to="mission">Position zero</button>
+  <button data-to="calc">Calculator</button>
+  <button data-to="vision">Method</button>
+  <button data-to="service">Services</button>
+</nav>
+
+<main>
+  <!-- ===== KV / Hero ===== -->
+  <section class="runway runway--kv" data-chapter="kv" style="--len:100">
+    <div class="hud hud--kv" data-hud="kv">
+      <div class="kv__left">
+        <p class="eyebrow eyebrow--rule">Specialists in</p>
+        <h1 class="kv__title">Web design <em>and SEO.</em></h1>
+        <p class="kv__sub">Websites that bring in enquiries, and search work that gets you found.</p>
+        <ul class="tags tags--mono"><li>Web development</li><li>Search &amp; AI visibility</li><li>Lead systems</li></ul>
+      </div>
+      <aside class="news">
+        <p class="news__label">News</p>
+        <a href="#blog"><time>2026 12.09</time>Does blogging still help SEO for a small business website?</a>
+        <a href="#blog"><time>2026 12.08</time>Paying for your website monthly: what to check before you sign</a>
+        <a href="#blog"><time>2026 12.02</time>Changing web designers? How to move your website, domain and email</a>
+      </aside>
+      <p class="scrollcue">Scroll to explore<span></span></p>
+    </div>
+  </section>
+
+  <!-- ===== Demand statement ===== -->
+  <section class="runway runway--intro" data-chapter="kv" style="--len:260">
+    <div class="hud hud--intro" data-hud="intro">
+      <p class="intro__line" data-reveal>Right now, someone within 16&nbsp;km of you is searching for exactly what you do.</p>
+      <p class="intro__line" data-reveal>They’ll call whoever looks like the answer.</p>
+      <p class="intro__line" data-reveal>Today that’s an ad, a map pin, and increasingly a sentence an AI wrote about your competitor.</p>
+      <p class="intro__foot">Position zero is where that decision gets made</p>
+    </div>
+  </section>
+
+  <!-- ===== Works ===== -->
+  <section class="runway runway--works" id="works" data-chapter="works" style="--len:630">
+    <div class="hud hud--works" data-hud="works">
+      <p class="eyebrow">Selected work <span aria-hidden="true">↗</span></p>
+      <div class="work" id="work-card">
+        <h2 class="work__kicker"><span id="w-kicker">AI systems</span><small id="w-sub">Automation + custom builds</small></h2>
+        <h3 class="work__name" id="w-name">Cognexa</h3>
+        <p class="work__desc" id="w-desc"></p>
+        <ul class="tags" id="w-tags"></ul>
+      </div>
+      <ol class="work__dots" id="w-dots"></ol>
+    </div>
+  </section>
+
+  <section class="runway runway--works-outro" data-chapter="works" style="--len:140">
+    <div class="hud hud--outro" data-hud="outro">
+      <p class="outro__big">SEO and AI SEO that get you found, then quoted.</p>
+    </div>
+  </section>
+
+  <!-- ===== Mission (light) ===== -->
+  <section class="runway runway--mission" data-chapter="mission" style="--len:310">
+    <div class="hud hud--light hud--mission" data-hud="mission">
+      <h2 class="mega">Position zero</h2>
+      <ol class="principles">
+        <li data-reveal><span>03</span>Every enquiry is tracked.</li>
+        <li data-reveal><span>02</span>Reports show cost per lead.</li>
+        <li data-reveal><span>01</span>We judge the work by enquiries.</li>
+      </ol>
+      <p class="small">Position zero is the answer above the answers. That’s where we put service businesses.</p>
+    </div>
+  </section>
+
+  <!-- ===== Calculator (light, DOM) ===== -->
+  <section class="runway runway--calc" data-chapter="calc" style="--len:260">
+    <div class="hud hud--light hud--calc" data-hud="calc">
+      <form class="calc" id="calc" onsubmit="return false">
+        <p class="eyebrow eyebrow--heat">Free tool</p>
+        <h2>How much revenue are missed leads costing you?</h2>
+        <p class="calc__lead">Set your own three numbers to see what a month of qualified leads would be worth to your business.</p>
+        <label>What’s a new customer worth to you?<output id="o-value">R2,500</output>
+          <input type="range" id="i-value" min="250" max="25000" step="250" value="2500" />
+          <span class="calc__range"><i>R250</i><i>R25,000+</i></span></label>
+        <label>How many qualified leads a month?<output id="o-leads">30</output>
+          <input type="range" id="i-leads" min="1" max="100" step="1" value="30" />
+          <span class="calc__range"><i>1</i><i>100</i></span></label>
+        <label>What share of them do you close?<output id="o-close">15%</output>
+          <input type="range" id="i-close" min="1" max="60" step="1" value="15" />
+          <span class="calc__range"><i>1%</i><i>60%</i></span></label>
+        <div class="calc__result">
+          <p class="calc__big"><strong id="o-year">R135,000</strong><span>/year</span></p>
+          <p class="calc__note">In revenue at the numbers you entered</p>
+          <p class="calc__mono" id="o-month">R11,250/mo · 4.5 new customers/mo</p>
+          <p class="calc__fine">This is arithmetic on the three numbers above (customer value × leads × close rate), not a projection of what we would deliver.</p>
+          <a class="calc__cta" href="#cta">Talk through your numbers →</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Vision (light) ===== -->
+  <section class="runway runway--vision" data-chapter="vision" style="--len:330">
+    <div class="hud hud--light hud--vision" data-hud="vision">
+      <h2 class="mega">The first 90 days</h2>
+      <div class="phases">
+        <div data-reveal><p class="phase__k">01 / Audit</p><p>We pull your search visibility, your ad accounts and the places your enquiries leak. You keep the findings whether you hire us or not.</p></div>
+        <div data-reveal><p class="phase__k">02 / Build</p><p>Tracking, landing pages and campaigns live by week four. You approve every rand before it spends.</p></div>
+        <div data-reveal><p class="phase__k">03 / Compound</p><p>Search and AI visibility build behind the site and keep adding up. Ads can bring leads in sooner while they do.</p></div>
+      </div>
+      <p class="small">Written down before you sign. No twelve-month lock-in.</p>
+    </div>
+  </section>
+
+  <!-- ===== Services ===== -->
+  <section class="runway runway--service" data-chapter="service" style="--len:450">
+    <div class="hud hud--service" data-hud="service">
+      <div class="svc" data-svc="0">
+        <p class="svc__label"><i></i>Hand-built</p>
+        <p class="svc__sub">Every call + form tracked</p>
+        <div class="svc__body">
+          <p class="eyebrow eyebrow--heat">01 / Web development</p>
+          <h2>Websites built for leads</h2>
+          <p>Websites and landing pages we design and build in code: quick to load, clear in the first screen, and set up so every call and form fill is tracked. No WordPress, and no plugin stack to keep patched.</p>
+          <p class="mono-note">The page every lead lands on, and you run it.</p>
+        </div>
+      </div>
+      <div class="svc" data-svc="1">
+        <p class="svc__label svc__label--signal"><i></i>Position zero</p>
+        <p class="svc__sub">Named source in AI answers</p>
+        <div class="svc__body">
+          <p class="eyebrow eyebrow--signal">02 / AI + traditional SEO</p>
+          <h2>Search &amp; AI visibility</h2>
+          <p>Search work for Google results, AI Overviews and the answers ChatGPT and Perplexity give, so the people already searching for what you do can find your site. Technical, on-page and content SEO plus AI-answer optimisation.</p>
+          <p class="mono-note">Position zero on Google. Named source in AI answers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Cognexa ===== -->
+  <section class="runway runway--cognexa" id="cognexa" data-chapter="service" style="--len:190">
+    <div class="hud hud--cognexa" data-hud="cognexa">
+      <div class="cg__frame">
+        <p class="eyebrow eyebrow--signal">Where our AI search work comes from</p>
+        <h2 class="cg__title">Cognexa<span class="cg__arrow">↗</span></h2>
+        <p class="cg__text">We build AI systems for a living. That’s our second company, <a href="#">cognexa.co.za</a>. It’s why optimising for AI search (ChatGPT, Perplexity, Google AI Overviews) ships with every engagement here instead of appearing as a line item.</p>
+        <ul class="cg__list"><li>Automation</li><li>AI search optimisation</li><li>Custom AI builds</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Ledger: regular document flow ===== -->
+  <div class="ledger" id="ledger">
+    <section class="lg" id="founders">
+      <p class="eyebrow eyebrow--signal">Who you’re working with</p>
+      <h2>Founder-led, with open-book reporting</h2>
+      <dl class="stats">
+        <div><dt>100%</dt><dd>Open-book reporting on every rand</dd></div>
+        <div><dt>24h</dt><dd>To reply to every enquiry</dd></div>
+        <div><dt>0</dt><dd>Long-term contracts required</dd></div>
+        <div><dt>7 days</dt><dd>To a live package site, once we have your details</dd></div>
+      </dl>
+      <ul class="chips"><li>Month-to-month</li><li>No lock-in contracts</li><li>Founder-led</li></ul>
+      <div class="founders">
+        <figure><img src="https://www.positionxero.com/img/founders.jpg" alt="Ronnie James Botes and Keegan Shane Haumann" loading="lazy" onerror="this.parentNode.classList.add('nofig')" /><figcaption>Ronnie James Botes &amp; Keegan Shane Haumann, co-founders</figcaption></figure>
+        <div>
+          <p>Position Xero is founder-led: Ronnie James Botes and Keegan Shane Haumann started it and still run it. Before this, they worked inside an international company whose whole business was lead generation, web development and SEO. Keegan came from full-stack development, Ronnie from web builds and SEO.</p>
+          <p>The AI edge comes from the second company, <a href="#cognexa">Cognexa</a>, which builds AI solutions for businesses — so optimising for AI search comes as standard here instead of as an add-on.</p>
+          <blockquote>Don’t take our word for it. Audit us: run positionxero.com through any SEO auditor and you’ll find the on-page work in top shape and a weak backlink grade. Link authority compounds with age, content and real citations — watch it climb.</blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg">
+      <p class="eyebrow eyebrow--heat">The problem</p>
+      <h2>Where the enquiries go missing</h2>
+      <div class="grid3">
+        <article class="card"><h3>A site that doesn’t convert</h3><p>Visitors arrive, look around and leave without calling, because the first screen never tells them why to.</p></article>
+        <article class="card"><h3>Invisible in search and AI</h3><p>Competitors are the map pin, the snippet and the name an AI recommends. You aren’t in the shortlist.</p></article>
+        <article class="card"><h3>Ads without leads</h3><p>Spend goes out every month, but no one can say which rand produced which enquiry.</p></article>
+      </div>
+    </section>
+
+    <section class="lg">
+      <p class="eyebrow eyebrow--signal">What we do</p>
+      <h2>Services</h2>
+      <div class="grid3">
+        <article class="card"><h3>Web development</h3><p>Fast, hand-coded sites and landing pages with every call and form tracked.</p><a href="#">Explore web development →</a></article>
+        <article class="card"><h3>SEO</h3><p>Technical, on-page and local SEO so you show up where nearby buyers search.</p><a href="#">Explore SEO →</a></article>
+        <article class="card"><h3>LLM SEO</h3><p>Content and structure that get you named in ChatGPT, Perplexity and AI Overviews.</p><a href="#">Explore LLM SEO →</a></article>
+        <article class="card"><h3>Something bigger</h3><p>Online stores, bigger or multi-location websites and immersive builds, priced on your brief.</p><a href="#">Tell us what you need →</a></article>
+        <article class="card"><h3>Google Ads</h3><p>Search, Display, Shopping and YouTube for when you need leads sooner than SEO can bring them, sent to a page built to convert.</p><a href="#">Priced on your brief →</a></article>
+        <article class="card"><h3>Meta Ads</h3><p>Facebook &amp; Instagram campaigns that target your exact buyer persona and turn scrollers into qualified leads.</p><a href="#">Priced on your brief →</a></article>
+      </div>
+      <p class="btnrow"><a class="pill pill--ghost" href="#">See the packages →</a><a class="pill pill--heat" href="#cta">WhatsApp us →</a></p>
+    </section>
+
+    <section class="lg">
+      <p class="eyebrow eyebrow--heat">Why Position Xero</p>
+      <h2>Why businesses work with us</h2>
+      <div class="grid3">
+        <article class="card"><h3>Measured in leads and revenue</h3><p>Cost per lead and return on ad spend, not impressions and reach.</p></article>
+        <article class="card"><h3>No lock-in contracts</h3><p>Month-to-month only. We earn the business every month.</p></article>
+        <article class="card"><h3>Full transparency</h3><p>Every rand spent and every decision made, in plain-English reports.</p></article>
+      </div>
+    </section>
+
+    <section class="lg">
+      <p class="eyebrow eyebrow--signal">Process</p>
+      <h2>Three steps</h2>
+      <ol class="steps">
+        <li><span>01</span><h3>Say hello on WhatsApp</h3><p>Tell us what you do and where you work.</p></li>
+        <li><span>02</span><h3>Get a written plan</h3><p>Scope, price and timeline, before anything is signed.</p></li>
+        <li><span>03</span><h3>Live, then maintained</h3><p>We launch, track every enquiry and keep improving.</p></li>
+      </ol>
+    </section>
+
+    <section class="lg">
+      <p class="eyebrow eyebrow--heat">Industries &amp; markets</p>
+      <h2>Who we build for</h2>
+      <ul class="chips chips--lg"><li>Service businesses</li><li>Healthcare</li><li>Online stores</li><li>Industrial</li></ul>
+      <p class="muted">Pretoria · Centurion · Johannesburg · across South Africa</p>
+    </section>
+
+    <section class="lg" id="blog">
+      <p class="eyebrow eyebrow--signal">From the blog</p>
+      <h2>Guides</h2>
+      <div class="grid3">
+        <a class="card card--link" href="#"><h3>Getting visitors but no enquiries?</h3><p>Where they drop off and what to fix first.</p></a>
+        <a class="card card--link" href="#"><h3>What does web design cost in South Africa?</h3><p>Honest price ranges and what moves them.</p></a>
+        <a class="card card--link" href="#"><h3>AI SEO, explained</h3><p>How businesses get named in AI answers.</p></a>
+      </div>
+    </section>
+
+    <section class="lg cta" id="cta">
+      <h2>Your website, built free.</h2>
+      <p>Then hosting and care from R499/month. AI SEO packages from R999/month.</p>
+      <p class="btnrow"><a class="pill pill--heat pill--lg" href="#">WhatsApp us</a><a class="pill pill--ghost pill--lg" href="#">See the packages</a></p>
+    </section>
+
+    <footer class="foot">
+      <div class="foot__brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z"/></svg> POSITION XERO</div>
+      <nav><a href="#">Packages</a><a href="#blog">Blog</a><a href="#works">Work</a><a href="#founders">About</a><a href="#cognexa">Cognexa</a></nav>
+      <p class="foot__note">Independent rebuild for a hiring exercise. Content and brand belong to Position Xero. © 2026 Position Xero.</p>
+    </footer>
+  </div>
+</main>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
