@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLSL_CONST, GLSL_HASH, GLSL_ROT } from './util.js';
+import { PrismMotion } from './prism-motion.js';
 
 /* =====================================================================
    The X mark as a glass prism, built from two halves split along its
@@ -109,20 +110,10 @@ void main(){
   gl_FragColor = vec4(col, smoothstep(.05, .35, uSplit));
 }`;
 
-// per-section motion personality
-const MODES = {
-  default: { k: 0, spin: 0, ret: 2, scroll: 0, hover: 0 },
-  kv: { k: 0, spin: 0, ret: 2, scroll: 0, hover: 1 },
-  works_intro: { k: 1, spin: .5, ret: .4, scroll: .001, hover: .2 },
-  works: { k: 1, spin: .5, ret: .1, scroll: .001, hover: .2 },
-  mission: { k: 0, spin: 0, ret: 2, scroll: 0, hover: 0 },
-  vision: { k: 0, spin: 0, ret: 1.5, scroll: 0, hover: 0 },
-  service: { k: 0, spin: 0, ret: 1.8, scroll: 0, hover: 1 },
-};
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export class Prism extends THREE.Group {
-  constructor({ noise, env }) {
+  constructor({ noise, env, reducedMotion = false }) {
     super();
     const pts = outline(), up = pts.slice(0, 9), lo = [...pts.slice(8), pts[0]];
     this.u = { uBack: { value: null }, uBackRes: { value: new THREE.Vector2(1, 1) }, uNoise: { value: noise }, uEnv: { value: env },
@@ -146,28 +137,18 @@ export class Prism extends THREE.Group {
     this.outline.add(this.oUp, this.oLo, this.plane);
 
     this.scale.setScalar(4); this.position.set(0, -.15, 0);
-    this.euler = new THREE.Euler(); this.qImp = new THREE.Quaternion(); this.qId = new THREE.Quaternion(); this.qSpin = new THREE.Quaternion();
-    this.mode = 'kv'; this.rot = 0; this.rotTarget = 0; this.ptr = { px: 0, py: 0, has: false };
+    this.euler = new THREE.Euler(0, 0, 0, 'YXZ');
+    this.motion = new PrismMotion({ reducedMotion });
     this.dive = 0; this.split = 0; this.unfold = 0; this.planeHalfWidth = 0;
     this.perp = perp(); this.diag = new THREE.Vector3(this.perp.y, -this.perp.x, 0).normalize(); this.qUnfold = new THREE.Quaternion();
   }
-  setSection(s) { this.mode = MODES[s] ? s : 'default'; this.rotTarget = MODES[this.mode].k; }
   setDive(v) { this.dive = Math.max(0, Math.min(1, v)); }
-  hover(x, y) { // pointer flicks spin the glass; it springs back to rest
-    if (this.ptr.has) {
-      const m = MODES[this.mode], r = Math.min(1, Math.hypot(x, y)), k = .01 * Math.max(0, 1 - r * 1.5) * m.hover;
-      this.euler.x -= (y - this.ptr.py) * 10 * k * (1 - this.rot * .7); this.euler.y += (x - this.ptr.px) * 10 * k;
-    }
-    this.ptr.px = x; this.ptr.py = y; this.ptr.has = true;
-  }
-  update(dt, vel) {
-    const m = MODES[this.mode];
-    this.rot += (this.rotTarget - this.rot) * Math.min(1, dt * 3);
-    this.euler.x *= 1 - dt; this.euler.y *= 1 - dt;
-    this.qImp.setFromEuler(this.euler); this.mesh.quaternion.premultiply(this.qImp);
-    const spin = -dt * m.spin * this.rot - vel * m.scroll;
-    if (spin) { this.qSpin.setFromAxisAngle(new THREE.Vector3(0, 1, 0), spin); this.mesh.quaternion.premultiply(this.qSpin); }
-    this.mesh.quaternion.slerp(this.qId, Math.min(1, dt * m.ret * (1 - this.rot * .8)));
+  hover(x, y, seconds) { this.motion.pointerMove(x, y, seconds); }
+  resetPointer() { this.motion.resetPointer(); }
+  update(dt) {
+    const { yaw, pitch } = this.motion.update(dt, this.dive);
+    this.euler.set(pitch, yaw, 0, 'YXZ');
+    this.mesh.quaternion.setFromEuler(this.euler);
 
     const s = this.dive, gap = sm(0, .45, s) * .085 + Math.pow(sm(.4, 1, s), 1.5) * 1.15;
     this.split = sm(0, .45, s);
@@ -178,8 +159,10 @@ export class Prism extends THREE.Group {
     this.qUnfold.setFromAxisAngle(this.diag, this.unfold * Math.PI / 2);
     this.planeHalfWidth = .0716 * depth * this.scale.x;
     this.outline.position.copy(this.position); this.outline.scale.copy(this.scale);
-    this.oUp.quaternion.copy(this.mesh.quaternion); this.oLo.quaternion.copy(this.mesh.quaternion);
-    this.plane.quaternion.copy(this.mesh.quaternion).multiply(this.qUnfold);
+    // Rotate the entire outline assembly, including its split offsets,
+    // in the same coordinate system as the glass assembly.
+    this.outline.quaternion.copy(this.mesh.quaternion);
+    this.plane.quaternion.copy(this.qUnfold);
     this.oUp.position.set(this.perp.x * gap * 3, this.perp.y * gap * 3, 0); this.oLo.position.set(-this.perp.x * gap * 3, -this.perp.y * gap * 3, 0);
     this.su.uSplit.value = this.split;
     this.plane.visible = this.split > .02;   // nothing of the cut shows while the halves are sealed

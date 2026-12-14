@@ -24,7 +24,7 @@ async function boot() {
 
   const engine = new Engine();
   let ok = false;
-  try { ok = engine.init($('#gl'), { mobile: coarse, onMedia: (p) => loader?.setProgress(.5 + p * .5) }); } catch (e) { console.error('[rebuild] 3D boot failed', e); }
+  try { ok = engine.init($('#gl'), { mobile: coarse, reducedMotion: reduce, onMedia: (p) => loader?.setProgress(.5 + p * .5) }); } catch (e) { console.error('[rebuild] 3D boot failed', e); }
   if (!ok) { loader?.hide(); no3d(); }
 
   const hud = new Hud(), works = new WorksLayer(), mission = new Mission(), vision = new Vision(), calcView = new CalcView(), svc = new ServiceLayer(), cg = new Cognexa();

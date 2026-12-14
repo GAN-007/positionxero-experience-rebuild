@@ -48,7 +48,7 @@ void main(){
 }`;
 
 export class Engine {
-  init(container, { mobile = false, onMedia } = {}) {
+  init(container, { mobile = false, reducedMotion = false, onMedia } = {}) {
     this.container = container; this.mobile = mobile;
     try { this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { return false; }
     if (!this.r.getContext()) return false;
@@ -73,7 +73,7 @@ export class Engine {
       fragmentShader: 'uniform sampler2D uTex; uniform float uA; varying vec2 vUv; void main(){ gl_FragColor = vec4(vec3(1.5), texture2D(uTex, vUv).a * uA); }',
       uniforms: { uTex: { value: this.logoTex }, uA: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false }));
     this.wordmark.position.set(0, 1, -15); this.wordmark.renderOrder = -900; this.scene.add(this.wordmark);
-    this.prism = new Prism({ noise: this.noise.texture, env: this.env }); this.scene.add(this.prism);
+    this.prism = new Prism({ noise: this.noise.texture, env: this.env, reducedMotion }); this.scene.add(this.prism);
 
     // light chapters
     this.mScene = new THREE.Scene(); this.mScene.background = new THREE.Color('#EAF2F5');
@@ -103,7 +103,11 @@ export class Engine {
     this.scroll = { worksTitle: 0, worksProgress: 0, worksOutro: 0, missionIn: 0, vision: 0, serviceIn: 0, serviceProgress: 0, cognexaIn: 0, cognexa: 0, velocity: 0, page: 0 };
     this.clock = new THREE.Clock(); this.running = true;
 
-    addEventListener('pointermove', (e) => this.setPointer(e.clientX, e.clientY), { passive: true });
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || e.buttons) this.setPointer(e.clientX, e.clientY, e.timeStamp / 1000); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => this.prism.resetPointer());
+    addEventListener('pointercancel', () => this.prism.resetPointer(), { passive: true });
+    addEventListener('pointerup', e => { if (e.pointerType === 'touch') this.prism.resetPointer(); }, { passive: true });
+    addEventListener('blur', () => this.prism.resetPointer());
     document.addEventListener('visibilitychange', () => { this.running = !document.hidden; if (this.running) { this.clock.getDelta(); this.loop(); } else cancelAnimationFrame(this.raf); });
     this.r.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
     this.resize();
@@ -120,12 +124,13 @@ export class Engine {
 
   revealFrom(loaderTex, dur = 3) { if (loaderTex) this.final.uniforms.uLoader.value = loaderTex; return this.A.animate('loaded', 1, dur, easeOutCubic); }
   setScroll(s) { Object.assign(this.scroll, s); }
-  setPointer(x, y) { this.ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); this.pointer.set(x / innerWidth, 1 - y / innerHeight); }
+  setPointer(x, y, seconds = performance.now() / 1000) {
+    this.ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+    this.pointer.set(x / innerWidth, 1 - y / innerHeight);
+    this.prism.hover(this.ndc.x, this.ndc.y, seconds);
+  }
   changeSection(s) {
     if (this.section === s) return; this.section = s;
-    const mode = s === 'kv' ? 'kv' : s === 'works_intro' ? 'works_intro' : (s === 'works' || s === 'works_outro') ? 'works'
-      : ['mission_in', 'mission', 'calc'].includes(s) ? 'mission' : ['vision', 'vision_out', 'service_in'].includes(s) ? 'vision' : ['service', 'cognexa'].includes(s) ? 'service' : 'default';
-    this.prism.setSection(mode);
     this.A.animate('kvZoom', s === 'kv' ? 1 : 0, 1); this.A.animate('wordmark', s === 'kv' ? 1 : 0, .5);
   }
   resize() {
@@ -175,9 +180,9 @@ export class Engine {
       this.camera.projectionMatrix.copy(this.projMix); this.camera.projectionMatrixInverse.copy(this.projMix).invert();
     }
     const p = this.prism;
-    p.hover(this.ndc.x, this.ndc.y); p.update(dt, vel);
     p.u.uVisionRot.value = vRot; p.u.uServiceRot.value = sRot; p.setDive(sRot);
     p.scale.setScalar(this.portrait ? 2.7 : 4);
+    p.update(dt);
 
     // how much of the view the unfolding light plane covers
     const z = 1 + Math.pow(sRot, 1.2) * 7, hw = 4 * this.camera.aspect / z, hh = 4 / z;
