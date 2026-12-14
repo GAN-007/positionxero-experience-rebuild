@@ -1,5 +1,8 @@
 import { gsap } from './scroll.js';
 import { SplitText } from 'gsap/SplitText';
+import { calculateRevenue } from './revenue.js';
+import { formatAmount } from './currency.js';
+import { projectURL } from './experience-ui.js';
 gsap.registerPlugin(SplitText);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,7 +22,7 @@ export function buildDom() {
   $('.works-items').innerHTML = WORK_COPY.map((w, i) => `
     <article class="works-item" data-work-item="${i}">
       <div class="works-item__info"><span class="works-item__result"><b>${w.kicker}</b> <i>${w.sub}</i></span></div>
-      <h2 class="works-item__title"><a href="${w.url ?? '#'}" ${w.url ? 'target="_blank" rel="noopener"' : ''} tabindex="-1">${w.name}</a></h2>
+      <h2 class="works-item__title"><a href="${projectURL(i)}" tabindex="-1">${w.name}</a></h2>
       <p class="works-item__desc">${w.desc}</p>
       <ul class="works-item__cats">${w.tags.map((t) => `<li>${t}</li>`).join('')}</ul>
     </article>`).join('');
@@ -95,16 +98,23 @@ export class CalcView {
 }
 export class Calculator {
   constructor() {
-    const R = (n) => 'R' + Math.round(n).toLocaleString('en-US');
-    this.f = [['calc-worth', R], ['calc-leads', String], ['calc-close', (v) => `${v}%`]].map(([id, fmt]) => ({ i: document.getElementById(id), o: document.getElementById(`${id}-out`), fmt }));
-    const render = () => {
-      for (const { i, o, fmt } of this.f) { o.textContent = fmt(+i.value) + (i.id === 'calc-worth' && +i.value >= 25000 ? '+' : ''); i.style.setProperty('--fill', `${((i.value - i.min) / (i.max - i.min) * 100).toFixed(2)}%`); }
-      const [v, l, c] = this.f.map((x) => +x.i.value), cust = l * c / 100, month = v * cust;
-      $('#calc-annual').textContent = R(month * 12); $('#calc-monthly').textContent = R(month);
-      $('#calc-customers').textContent = cust >= 10 ? String(Math.round(cust)) : String(Math.round(cust * 10) / 10);
+    this.currency = 'ZAR';
+    const money = (v) => formatAmount(v, this.currency);
+    this.f = [['calc-worth', money], ['calc-leads', String], ['calc-close', (v) => `${v}%`]].map(([id, fmt]) => ({ i: document.getElementById(id), o: document.getElementById(`${id}-out`), fmt }));
+    this.render = () => {
+      for (const { i, o, fmt } of this.f) {
+        o.textContent = fmt(+i.value) + (i.id === 'calc-worth' && +i.value >= +i.max ? '+' : '');
+        i.style.setProperty('--fill', `${((i.value - i.min) / (i.max - i.min) * 100).toFixed(2)}%`);
+        i.setAttribute('aria-valuetext', o.textContent);
+      }
+      const [v, l, c] = this.f.map((x) => +x.i.value), r = calculateRevenue(v, l, c);
+      $('#calc-annual').textContent = money(r.yearly); $('#calc-monthly').textContent = money(r.monthly);
+      $('#calc-customers').textContent = r.customers >= 10 ? String(Math.round(r.customers)) : String(Math.round(r.customers * 10) / 10);
+      $('#calc-max').textContent = money(+this.f[0].i.max) + '+';
     };
-    for (const x of this.f) x.i.addEventListener('input', render); render();
+    for (const x of this.f) x.i.addEventListener('input', this.render); this.render();
   }
+  setCurrency(c) { this.currency = c; this.render(); }
 }
 
 export class ServiceLayer {

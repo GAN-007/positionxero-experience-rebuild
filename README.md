@@ -35,3 +35,11 @@ The camera's projection matrix is lerped from perspective to orthographic throug
 - Fixed overlay layers: hero/stakes copy timed off the work-intro progress, project copy with SplitText character reveals, light-chapter titles drawn as SVG outlines then filled, calculator with blur in/out, service copy, Cognexa frame, chapter rail with sub-progress ticks, news HUD.
 - Binary cursor trail (short vertical runs of 0/1 spawned behind pointer motion, palette switches in light chapters), loader (scrambled tagline, construction guides tied to load progress, X traced by arc length; skipped on repeat visits in the same session), and the footer **XERO construction** over glow blobs.
 - Fallbacks: no-WebGL mode keeps every overlay readable; tab hidden pauses rendering; context loss handled; `prefers-reduced-motion` skips the loader and smoothing.
+
+## Release & parity notes (merged from the parallel parity pass)
+- **Vercel:** `vercel.json` builds with `npm ci`, gates the build on `npm test`, rewrites `/experience` to the page, and sends `nosniff`, `strict-origin-when-cross-origin` and `noindex, nofollow` headers. The page also carries a `noindex` meta tag: it is a demonstration, not the official site.
+- **Tests:** `npm test` (node:test) covers the revenue arithmetic (`src/revenue.js`), the price formatting (`src/currency.js`) and the reference mark geometry (`src/mark.js`).
+- **Reference geometry:** the saved reference HTML gives a 100 × 88 header/favicon polygon and a 237 × 206 closing polygon with different notches; both are used here. The 3D prism uses the 16-point extruded outline from the live scene.
+- **Calculator:** reference ranges (R250–R20,000, 5–100 leads, 1–50%), live `aria-valuetext`, polite live region, ZAR/USD switch. The USD view uses an illustrative fixed 0.10 multiplier matching the reference's pricing display, not a live FX rate.
+- **Navigation & content:** mobile menu dialog (focus returns to the toggle, scroll locked while open), real outbound links for packages, blog posts, projects and service pages, markets section, three-column footer, blog card art drawn in CSS.
+- Analytics identifiers from the original are intentionally not replicated.

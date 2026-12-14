@@ -3,6 +3,7 @@ import { ScrollManager, ScrollTrigger } from './scroll.js';
 import { buildDom, WorksLayer, Mission, Vision, CalcView, Calculator, ServiceLayer, Cognexa, Rail, Hud, BinaryTrail } from './ui.js';
 import { Loader, Outro } from './fx.js';
 import { Engine } from './gl/engine.js';
+import { setupMenu, setupCurrency } from './experience-ui.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 769;
@@ -27,7 +28,7 @@ async function boot() {
   if (!ok) { loader?.hide(); no3d(); }
 
   const hud = new Hud(), works = new WorksLayer(), mission = new Mission(), vision = new Vision(), calcView = new CalcView(), svc = new ServiceLayer(), cg = new Cognexa();
-  new Calculator();
+  const calculator = new Calculator();
   const sm = new ScrollManager({
     reduce,
     onSection: (s) => { if (ok) engine.changeSection(s); hud.update(s); works.setVisible(s === 'works' || s === 'works_outro'); svc.setVisible(['service', 'service_in', 'cognexa'].includes(s)); },
@@ -35,6 +36,8 @@ async function boot() {
   sm.init(); hud.update('kv'); document.body.dataset.section = 'kv';
   sm.on('works', (i, on) => { if (on) works.show(i); });
   const rail = new Rail(sm); new Outro();
+  setupMenu(sm.lenis);
+  setupCurrency((c) => calculator.setCurrency(c));
   const trail = coarse ? null : new BinaryTrail($('.content-wrap'));
 
   // nav jumps go through Lenis so snapping and progress stay coherent
