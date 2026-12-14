@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { markPoints } from './mark.js';
 
 const ASSET = 'https://www.positionxero.com/img/works/';
 
@@ -88,9 +89,8 @@ function loadTex(url, fallback, mgr) {
 
 /* X logo outline (from the 32-unit SVG mark) */
 function xShape(size) {
-  const p = [[4,4],[12,4],[16,10],[20,4],[28,4],[20,16],[28,28],[20,28],[16,22],[12,28],[4,28],[12,16]];
-  const s = size / 24, sh = new THREE.Shape();
-  p.forEach(([x, y], i) => { const X = (x - 16) * s, Y = (16 - y) * s; i ? sh.lineTo(X, Y) : sh.moveTo(X, Y); });
+  const sh = new THREE.Shape();
+  markPoints(size / 2).forEach(([x,y], i) => { i ? sh.lineTo(x,-y) : sh.moveTo(x,-y); });
   sh.closePath();
   return sh;
 }
