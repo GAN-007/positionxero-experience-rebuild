@@ -50,7 +50,7 @@ export class ScrollManager {
 
     add('service_in', { trigger: sec('service_in'), start: 'top bottom+=150%', end: 'top center', ...prog('serviceIn'), ...enter('service_in') });
     const svc = sec('service');
-    add('service_snap', { trigger: svc, start: 'top top', end: 'bottom bottom', snap: { snapTo: [0, .4, 1], duration: 1, directional: false }   // end stop added so slow scrolling can't get held });
+    add('service_snap', { trigger: svc, start: 'top top', end: 'bottom bottom', snap: { snapTo: [0, .4, 1], duration: 1, directional: false } /* end stop: slow scrolling cannot get held */ });
     add('service_progress', { trigger: svc, start: 'top bottom', end: 'bottom top', ...prog('serviceProgress') });
     gsap.utils.toArray('.service-scroll__item').forEach((el, i) => {
       const s = i === 2 ? 'cognexa' : 'service';
