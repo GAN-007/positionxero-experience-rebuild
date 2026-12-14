@@ -126,6 +126,7 @@ export function createScene(canvas, { mobile, onProgress }) {
   bar(0x9b5cff, 3, 12, [-7, 6, -10], -0.4, 1.6);
   bar(0xffffff, 16, .6, [0, 12, 2], 0, 2.5);
   const env = pmrem.fromScene(envScene, 0.02).texture;
+  pmrem.dispose(); envScene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
   scene.environment = env;
 
   /* --- tunnel: vertical cylinder with grid, cells and ghost words --- */
@@ -161,7 +162,7 @@ export function createScene(canvas, { mobile, onProgress }) {
         vec2 wuv=vec2(vUv.x*2.,uv.y*1.4+.2);
         float w=texture2D(uWords,wuv).r;
         col+=vec3(.75,.8,.85)*w*.075*uWordAmt;
-        float fadeY=smoothstep(0.,.25,vUv.y)*smoothstep(1.,.75,vUv.y);
+        float fadeY=smoothstep(0.,.25,vUv.y)*(1.-smoothstep(.75,1.,vUv.y));
         gl_FragColor=vec4(col*fadeY*uBright,1.);
       }`,
   });
@@ -174,8 +175,8 @@ export function createScene(canvas, { mobile, onProgress }) {
     transparent: true, depthWrite: false, uniforms: { uBright: tunnelMat.uniforms.uBright },
     vertexShader: `varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform float uBright; varying vec2 vP; void main(){ float r=length(vP); float a=atan(vP.y,vP.x);
-      float ring=smoothstep(.04,0.,abs(fract(r*.9)-.5)-.46); float sp=smoothstep(.02,0.,abs(fract(a*12./6.2832)-.5)-.48);
-      gl_FragColor=vec4(vec3(.5,.6,.65)*(ring+sp)*.22*smoothstep(16.,4.,r)*uBright, 1.); }`,
+      float ring=(1.-smoothstep(0.,.04,abs(fract(r*.9)-.5)-.46)); float sp=(1.-smoothstep(0.,.02,abs(fract(a*12./6.2832)-.5)-.48));
+      gl_FragColor=vec4(vec3(.5,.6,.65)*(ring+sp)*.22*(1.-smoothstep(4.,16.,r))*uBright, 1.); }`,
   }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -9, -4);
   scene.add(floor);
@@ -196,7 +197,7 @@ export function createScene(canvas, { mobile, onProgress }) {
   xGeo.center();
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0.05, roughness: 0.12, transmission: 1, thickness: 1.4, ior: 1.6,
-    iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 820], dispersion: mobile ? 0 : 6,
+    iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 820], dispersion: mobile ? 0 : .65,
     clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.6, attenuationColor: new THREE.Color(0xc8d2e6), attenuationDistance: 4.5,
     specularIntensity: 1,
   });
@@ -266,7 +267,8 @@ export function createScene(canvas, { mobile, onProgress }) {
   resize(); addEventListener('resize', resize);
 
   const clock = new THREE.Clock();
-  let ringTarget = 0;
+  let slow = 0, fast = 0;
+  let quality = Math.min(devicePixelRatio, mobile ? 1.5 : 2);
 
   function render(scrollY, targets, visible) {
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
@@ -275,6 +277,9 @@ export function createScene(canvas, { mobile, onProgress }) {
     for (const key in S) S[key] += (T[key] - S[key]) * (key === 'ring' ? 1 - Math.exp(-dt * 5) : k);
     pointer.sx += (pointer.x - pointer.sx) * k; pointer.sy += (pointer.y - pointer.sy) * k;
     if (!visible) return;
+    slow = dt > .026 ? slow + 1 : 0; fast = dt < .019 ? fast + 1 : 0;
+    if (slow > 45 && quality > 1) { quality = Math.max(1, quality - .25); renderer.setPixelRatio(quality); plus.material.uniforms.uPx.value = quality; slow = 0; }
+    if (fast > 240 && quality < Math.min(devicePixelRatio, mobile ? 1.5 : 2)) { quality = Math.min(quality + .25, devicePixelRatio, mobile ? 1.5 : 2); renderer.setPixelRatio(quality); plus.material.uniforms.uPx.value = quality; fast = 0; }
 
     const portrait = camera.aspect < .8;
     tunnelMat.uniforms.uTime.value = t;
@@ -323,6 +328,7 @@ export function createScene(canvas, { mobile, onProgress }) {
     camera.position.set(pointer.sx * .35, -pointer.sy * .2, S.camZ);
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
+    return S.ring;
   }
 
   return { render, resize, manager: mgr, count: WORKS.length };

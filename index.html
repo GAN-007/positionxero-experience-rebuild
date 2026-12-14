@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#000000" />
 <title>What We Can Build | Position Xero (rebuild)</title>
 <meta name="description" content="A from-scratch rebuild of the Position Xero scroll-driven 3D experience page." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z'/%3E%3C/svg%3E" />
 </head>
-<body>
+<body id="top">
+<noscript><style>.loader,#gl,#trail,#veil,.chapters{display:none!important}.runway{height:auto!important}.hud{position:relative!important;height:auto!important;opacity:1!important;visibility:visible!important}.hud--light{background:#eaf2f6}.svc{position:relative!important;opacity:1!important}.intro__line,.principles li,.phases>div{opacity:1!important;transform:none!important}</style><p style="padding:80px 20px 20px">The interactive 3D scene requires JavaScript. The page content is available below.</p></noscript>
 <a class="skip" href="#ledger">Skip to content</a>
 
 <!-- Loader -->
@@ -24,11 +26,11 @@
 <div class="veil" id="veil" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z"/></svg><span>POSITION XERO</span></a>
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z"/></svg><span>POSITION XERO</span></a>
   <nav class="top__nav" aria-label="Primary">
-    <a href="#ledger">Packages</a><a href="#blog">Blog</a><a href="#works" data-jump="works">Work</a><a href="#founders">About</a><a href="#cognexa" data-jump="cognexa">Cognexa</a>
+    <a href="https://www.positionxero.com/packages">Packages</a><a href="#blog">Blog</a><a href="#works" data-jump="works">Work</a><a href="#founders">About</a><a href="#cognexa" data-jump="cognexa">Cognexa</a>
   </nav>
-  <a class="pill pill--heat" href="#cta">WhatsApp us</a>
+  <a class="pill pill--heat" href="https://wa.me/27662412155">WhatsApp us</a>
 </header>
 
 <nav class="chapters" id="chapters" aria-label="Chapters">
@@ -119,7 +121,7 @@
         <label>What share of them do you close?<output id="o-close">15%</output>
           <input type="range" id="i-close" min="1" max="60" step="1" value="15" />
           <span class="calc__range"><i>1%</i><i>60%</i></span></label>
-        <div class="calc__result">
+        <div class="calc__result" aria-live="polite" aria-atomic="true">
           <p class="calc__big"><strong id="o-year">R135,000</strong><span>/year</span></p>
           <p class="calc__note">In revenue at the numbers you entered</p>
           <p class="calc__mono" id="o-month">R11,250/mo · 4.5 new customers/mo</p>
@@ -175,7 +177,7 @@
       <div class="cg__frame">
         <p class="eyebrow eyebrow--signal">Where our AI search work comes from</p>
         <h2 class="cg__title">Cognexa<span class="cg__arrow">↗</span></h2>
-        <p class="cg__text">We build AI systems for a living. That’s our second company, <a href="#">cognexa.co.za</a>. It’s why optimising for AI search (ChatGPT, Perplexity, Google AI Overviews) ships with every engagement here instead of appearing as a line item.</p>
+        <p class="cg__text">We build AI systems for a living. That’s our second company, <a href="https://cognexa.co.za/">cognexa.co.za</a>. It’s why optimising for AI search (ChatGPT, Perplexity, Google AI Overviews) ships with every engagement here instead of appearing as a line item.</p>
         <ul class="cg__list"><li>Automation</li><li>AI search optimisation</li><li>Custom AI builds</li></ul>
       </div>
     </div>
@@ -217,14 +219,14 @@
       <p class="eyebrow eyebrow--signal">What we do</p>
       <h2>Services</h2>
       <div class="grid3">
-        <article class="card"><h3>Web development</h3><p>Fast, hand-coded sites and landing pages with every call and form tracked.</p><a href="#">Explore web development →</a></article>
-        <article class="card"><h3>SEO</h3><p>Technical, on-page and local SEO so you show up where nearby buyers search.</p><a href="#">Explore SEO →</a></article>
-        <article class="card"><h3>LLM SEO</h3><p>Content and structure that get you named in ChatGPT, Perplexity and AI Overviews.</p><a href="#">Explore LLM SEO →</a></article>
-        <article class="card"><h3>Something bigger</h3><p>Online stores, bigger or multi-location websites and immersive builds, priced on your brief.</p><a href="#">Tell us what you need →</a></article>
-        <article class="card"><h3>Google Ads</h3><p>Search, Display, Shopping and YouTube for when you need leads sooner than SEO can bring them, sent to a page built to convert.</p><a href="#">Priced on your brief →</a></article>
-        <article class="card"><h3>Meta Ads</h3><p>Facebook &amp; Instagram campaigns that target your exact buyer persona and turn scrollers into qualified leads.</p><a href="#">Priced on your brief →</a></article>
+        <article class="card"><h3>Web development</h3><p>Fast, hand-coded sites and landing pages with every call and form tracked.</p><a href="https://www.positionxero.com/services">Explore web development →</a></article>
+        <article class="card"><h3>SEO</h3><p>Technical, on-page and local SEO so you show up where nearby buyers search.</p><a href="https://www.positionxero.com/seo">Explore SEO →</a></article>
+        <article class="card"><h3>LLM SEO</h3><p>Content and structure that get you named in ChatGPT, Perplexity and AI Overviews.</p><a href="https://www.positionxero.com/seo">Explore LLM SEO →</a></article>
+        <article class="card"><h3>Something bigger</h3><p>Online stores, bigger or multi-location websites and immersive builds, priced on your brief.</p><a href="https://www.positionxero.com/contact">Tell us what you need →</a></article>
+        <article class="card"><h3>Google Ads</h3><p>Search, Display, Shopping and YouTube for when you need leads sooner than SEO can bring them, sent to a page built to convert.</p><a href="https://www.positionxero.com/contact">Priced on your brief →</a></article>
+        <article class="card"><h3>Meta Ads</h3><p>Facebook &amp; Instagram campaigns that target your exact buyer persona and turn scrollers into qualified leads.</p><a href="https://www.positionxero.com/contact">Priced on your brief →</a></article>
       </div>
-      <p class="btnrow"><a class="pill pill--ghost" href="#">See the packages →</a><a class="pill pill--heat" href="#cta">WhatsApp us →</a></p>
+      <p class="btnrow"><a class="pill pill--ghost" href="https://www.positionxero.com/packages">See the packages →</a><a class="pill pill--heat" href="https://wa.me/27662412155">WhatsApp us →</a></p>
     </section>
 
     <section class="lg">
@@ -258,21 +260,21 @@
       <p class="eyebrow eyebrow--signal">From the blog</p>
       <h2>Guides</h2>
       <div class="grid3">
-        <a class="card card--link" href="#"><h3>Getting visitors but no enquiries?</h3><p>Where they drop off and what to fix first.</p></a>
-        <a class="card card--link" href="#"><h3>What does web design cost in South Africa?</h3><p>Honest price ranges and what moves them.</p></a>
-        <a class="card card--link" href="#"><h3>AI SEO, explained</h3><p>How businesses get named in AI answers.</p></a>
+        <a class="card card--link" href="https://www.positionxero.com/blog"><h3>Getting visitors but no enquiries?</h3><p>Where they drop off and what to fix first.</p></a>
+        <a class="card card--link" href="https://www.positionxero.com/blog"><h3>What does web design cost in South Africa?</h3><p>Honest price ranges and what moves them.</p></a>
+        <a class="card card--link" href="https://www.positionxero.com/blog"><h3>AI SEO, explained</h3><p>How businesses get named in AI answers.</p></a>
       </div>
     </section>
 
     <section class="lg cta" id="cta">
       <h2>Your website, built free.</h2>
       <p>Then hosting and care from R499/month. AI SEO packages from R999/month.</p>
-      <p class="btnrow"><a class="pill pill--heat pill--lg" href="#">WhatsApp us</a><a class="pill pill--ghost pill--lg" href="#">See the packages</a></p>
+      <p class="btnrow"><a class="pill pill--heat pill--lg" href="https://wa.me/27662412155">WhatsApp us</a><a class="pill pill--ghost pill--lg" href="https://www.positionxero.com/packages">See the packages</a></p>
     </section>
 
     <footer class="foot">
       <div class="foot__brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z"/></svg> POSITION XERO</div>
-      <nav><a href="#">Packages</a><a href="#blog">Blog</a><a href="#works">Work</a><a href="#founders">About</a><a href="#cognexa">Cognexa</a></nav>
+      <nav><a href="https://www.positionxero.com/packages">Packages</a><a href="#blog">Blog</a><a href="#works">Work</a><a href="#founders">About</a><a href="#cognexa">Cognexa</a></nav>
       <p class="foot__note">Independent rebuild for a hiring exercise. Content and brand belong to Position Xero. © 2026 Position Xero.</p>
     </footer>
   </div>

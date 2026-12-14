@@ -1,8 +1,15 @@
 import './style.css';
 import Lenis from 'lenis';
+import { calculateRevenue } from './revenue.js';
 import { createScene, WORKS } from './scene.js';
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const compact = matchMedia('(max-height: 620px)');
+const reduce = motion.matches;
+const staticMode = reduce || compact.matches;
+document.body.classList.toggle('static-mode', staticMode);
+motion.addEventListener('change', () => location.reload());
+compact.addEventListener('change', () => location.reload());
 const mobile = matchMedia('(max-width: 768px), (pointer: coarse)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -15,6 +22,7 @@ const loaderEl = $('#loader'), barEl = $('#loader-bar');
 let loadP = 0;
 (function loaderArt() {
   const c = $('#loader-canvas'), g = c.getContext('2d');
+  if (!g || staticMode) return;
   const t0 = performance.now();
   function frame(now) {
     if (loaderEl.classList.contains('is-done')) return;
@@ -51,7 +59,8 @@ let loadP = 0;
 /* ---------------------------------------------------------------- scroll */
 const lenis = new Lenis({ lerp: reduce ? 1 : 0.085, smoothWheel: !reduce, syncTouch: false });
 lenis.stop();
-let scrollY = 0;
+let scrollY = window.scrollY;
+addEventListener('scroll', () => { if (staticMode) scrollY = window.scrollY; }, { passive: true });
 lenis.on('scroll', ({ scroll }) => { scrollY = scroll; });
 
 /* ---------------------------------------------------------------- sections */
@@ -79,19 +88,30 @@ function chapterRanges() {
 }
 chapterBtns.forEach((b) => b.addEventListener('click', () => {
   const [a, z] = chapterSpan[b.dataset.to];
-  lenis.scrollTo(a + (b.dataset.to === 'kv' ? 0 : vh * .25), { duration: 1.6 });
+  lenis.scrollTo(a + (b.dataset.to === 'kv' || staticMode || !gl ? 0 : vh * .25), { duration: 1.6, immediate: staticMode });
 }));
 $$('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault(); lenis.scrollTo(byName[a.dataset.jump].top + vh * .3, { duration: 1.8 });
+  e.preventDefault(); lenis.scrollTo(byName[a.dataset.jump].top + (staticMode || !gl ? 0 : vh * .3), { duration: 1.8, immediate: staticMode });
 }));
 $$('a[href^="#"]:not([data-jump])').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href'); if (id.length < 2) return;
-  const t = $(id); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { offset: -70, duration: 1.6 });
+  const t = $(id); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { offset: -70, duration: 1.6, immediate: staticMode });
 }));
 
 /* works HUD */
 const wDots = $('#w-dots');
-WORKS.forEach(() => wDots.append(document.createElement('li')));
+WORKS.forEach((work, i) => {
+  const li = document.createElement('li');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Show project: ' + work.name);
+  button.addEventListener('click', () => {
+    if (staticMode || !gl) { setWork(i); return; }
+    const r = byName.works;
+    lenis.scrollTo(r.top + Math.max(r.h - vh, vh * .35) * i / (WORKS.length - 1), { duration: .8 });
+  });
+  li.append(button); wDots.append(li);
+});
 let wIdx = -1;
 function setWork(i) {
   if (i === wIdx) return; wIdx = i;
@@ -100,7 +120,7 @@ function setWork(i) {
   $('#w-name').textContent = w.name; $('#w-desc').textContent = w.desc;
   $('#w-tags').innerHTML = w.tags.map((t) => `<li>${t}</li>`).join('');
   const card = $('#work-card'); card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
-  [...wDots.children].forEach((d, k) => d.classList.toggle('is-on', k === i));
+  [...wDots.children].forEach((d, k) => { d.classList.toggle('is-on', k === i); d.firstElementChild.setAttribute('aria-pressed', String(k === i)); });
 }
 setWork(0);
 
@@ -110,7 +130,7 @@ setWork(0);
   const R = (n) => 'R' + Math.round(n).toLocaleString('en-ZA').replace(/\s| /g, ',');
   function upd() {
     [v, l, c].forEach((i) => i.style.setProperty('--fill', ((i.value - i.min) / (i.max - i.min)) * 100 + '%'));
-    const cust = l.value * c.value / 100, month = v.value * cust;
+    const { customers: cust, monthly: month } = calculateRevenue(+v.value, +l.value, +c.value);
     $('#o-value').textContent = R(v.value) + (+v.value >= 25000 ? '+' : '');
     $('#o-leads').textContent = l.value; $('#o-close').textContent = c.value + '%';
     $('#o-year').textContent = R(month * 12);
@@ -121,16 +141,17 @@ setWork(0);
 
 /* ---------------------------------------------------------------- binary trail */
 (function trail() {
-  if (mobile || reduce) return;
-  const c = $('#trail'), g = c.getContext('2d'); const parts = []; let last = 0;
+  if (mobile || staticMode) return;
+  const c = $('#trail'), g = c.getContext('2d'); if (!g) return; const parts = []; let last = 0; let running = false;
   const size = () => { const d = Math.min(devicePixelRatio, 2); c.width = innerWidth * d; c.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
   size(); addEventListener('resize', size);
   addEventListener('pointermove', (e) => {
     const now = performance.now(); if (now - last < 22) return; last = now;
     parts.push({ x: e.clientX + (Math.random() - .5) * 10, y: e.clientY + (Math.random() - .5) * 10, ch: Math.random() < .5 ? '0' : '1', life: 1 });
     if (parts.length > 60) parts.shift();
+    if (!running) { running = true; requestAnimationFrame(draw); }
   }, { passive: true });
-  (function draw() {
+  function draw() {
     g.clearRect(0, 0, innerWidth, innerHeight);
     g.font = '400 11px "IBM Plex Mono", monospace';
     const light = document.body.classList.contains('is-light');
@@ -140,8 +161,8 @@ setWork(0);
       g.fillText(p.ch, p.x, p.y);
     }
     while (parts.length && parts[0].life <= 0) parts.shift();
-    requestAnimationFrame(draw);
-  })();
+    if (parts.length && !document.hidden) requestAnimationFrame(draw); else running = false;
+  }
 })();
 
 /* ---------------------------------------------------------------- 3D */
@@ -151,7 +172,7 @@ await Promise.race([
   new Promise((r) => setTimeout(r, 2500)),
 ]);
 try {
-  gl = createScene($('#gl'), {
+  if (!staticMode) gl = createScene($('#gl'), {
     mobile,
     onProgress: (p) => { loadP = p; barEl.style.width = (p * 100).toFixed(0) + '%'; },
   });
@@ -159,6 +180,12 @@ try {
   console.warn('WebGL unavailable, running without the 3D layer', err);
   document.body.classList.add('no-gl');
 }
+
+if (!gl) document.body.classList.add('no-gl');
+$('#gl').addEventListener('webglcontextlost', event => {
+  event.preventDefault(); gl = null; document.body.classList.add('no-gl'); measure(); chapterRanges();
+});
+$('#gl').addEventListener('webglcontextrestored', () => location.reload());
 
 /* keyframes: section progress -> scene targets */
 function targets(y) {
@@ -230,21 +257,22 @@ function frame(time) {
     if (r.name === 'kv') op = 1 - sstep(.05, .5, y / vh);
     else op = sstep(-.12, .06, r.p) * (1 - sstep(.9, 1.04, r.p));
     if (r.name === 'service' || r.name === 'cognexa') op = Math.max(op, 0);
+    if (staticMode || !gl) op = 1;
     if (Math.abs(op - r.vis) > .002) { r.vis = op; r.hud.style.opacity = op.toFixed(3); r.hud.style.visibility = op < .01 ? 'hidden' : 'visible'; }
     if (r.reveals.length) {
       const n = r.reveals.length;
-      r.reveals.forEach((el, i) => el.classList.toggle('is-on', r.p > .02 + (i / n) * .55));
+      r.reveals.forEach((el, i) => el.classList.toggle('is-on', staticMode || !gl || r.p > .02 + (i / n) * .55));
     }
   }
   // work index
   const wp = clamp(byName.works.p);
-  setWork(Math.min(WORKS.length - 1, Math.round(wp * (WORKS.length - 1))));
+  // Project copy follows the rendered ring position below.
   // services crossfade
   const sp = byName.service.p;
-  $$('.svc').forEach((el, i) => { const a = i === 0 ? 1 - sstep(.42, .52, sp) : sstep(.48, .58, sp); el.style.opacity = a; });
+  $$('.svc').forEach((el, i) => { const a = i === 0 ? 1 - sstep(.42, .52, sp) : sstep(.48, .58, sp); el.style.opacity = staticMode || !gl ? 1 : a; el.inert = !staticMode && !!gl && a < .05; });
 
   // veil / theme
-  const v = veilFor(y); veil.style.opacity = v.toFixed(3);
+  const v = staticMode || !gl ? 0 : veilFor(y); veil.style.opacity = v.toFixed(3);
   document.body.classList.toggle('is-light', v > .5);
   const inLedger = y > ledgerTop - vh * .6; document.body.classList.toggle('in-ledger', inLedger);
 
@@ -252,12 +280,12 @@ function frame(time) {
   let active = 'kv';
   for (const b of chapterBtns) { const [a] = chapterSpan[b.dataset.to]; if (y >= a - vh * .5) active = b.dataset.to; }
   chapterBtns.forEach((b) => {
-    const on = b.dataset.to === active; b.classList.toggle('is-active', on);
+    const on = b.dataset.to === active; b.classList.toggle('is-active', on); if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     const [a, z] = chapterSpan[b.dataset.to]; b.style.setProperty('--p', (clamp((y - a) / Math.max(1, z - a)) * 100).toFixed(1) + '%');
   });
-  if (active !== lastChapter) { lastChapter = active; const btn = chapterBtns.find((b) => b.dataset.to === active); if (mobile) btn?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
+  if (active !== lastChapter) { lastChapter = active; const btn = chapterBtns.find((b) => b.dataset.to === active); if (mobile && btn) { const rail = $('#chapters'); rail.scrollTo({ left: btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2, behavior: staticMode ? 'instant' : 'smooth' }); } }
 
-  if (gl) gl.render(y, targets(y), v < .995 && y < ledgerTop + vh * .2);
+  if (gl && !document.hidden) { const actual = gl.render(y, targets(y), v < .995 && y < ledgerTop + vh * .2); if (actual !== undefined && byName.works.p >= 0 && byName.works.p <= 1) setWork(Math.round(clamp(actual, 0, WORKS.length - 1))); }
   requestAnimationFrame(frame);
 }
 
@@ -269,10 +297,15 @@ addEventListener('resize', () => { measure(); chapterRanges(); lenis.resize(); }
 
 /* wait for fonts + textures (cap at 6s so a slow image never blocks the page) */
 const minShow = new Promise((r) => setTimeout(r, reduce ? 200 : 1700));
-const fontsReady = document.fonts.ready;
-const texReady = new Promise((r) => { const iv = setInterval(() => { if (loadP >= 1 || !gl) { clearInterval(iv); r(); } }, 100); setTimeout(r, 6000); });
+const fontsReady = Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
+const texReady = new Promise(resolve => {
+  if (!gl || loadP >= 1) return resolve();
+  let timer; const finish = () => { clearInterval(interval); clearTimeout(timer); resolve(); };
+  const interval = setInterval(() => { if (loadP >= 1 || !gl) finish(); }, 100);
+  timer = setTimeout(finish, 6000);
+});
 start();
 Promise.all([minShow, fontsReady, texReady]).then(() => {
   barEl.style.width = '100%';
-  setTimeout(() => { loaderEl.classList.add('is-done'); lenis.start(); measure(); chapterRanges(); }, 250);
+  setTimeout(() => { loaderEl.classList.add('is-done'); document.body.classList.add('is-ready'); lenis.start(); measure(); chapterRanges(); }, 250);
 });

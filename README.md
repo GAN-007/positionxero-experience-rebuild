@@ -20,3 +20,12 @@ npm i
 npm run dev     # local
 npm run build   # dist/
 ```
+
+## Release improvements
+Adaptive device pixel ratio, corrected GLSL fade edges, bounded loader, keyboard-operable portfolio navigation, reduced-motion and WebGL-loss static layouts, live calculator outputs, real outbound navigation, and a Vercel build gate (`npm test && npm run build`). The demonstration is marked noindex and is not the official Position Xero site. External portfolio assets remain best-effort with canvas fallbacks.
+
+```sh
+npm ci
+npm test
+npm run build
+```
