@@ -22,9 +22,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* ---------------------------------------------------------------- loader */
 const loaderEl = $('#loader'), barEl = $('#loader-bar');
 let loadP = 0;
+let introSeen=false; try { introSeen=sessionStorage.getItem('rebuild-intro-seen')==='1'; } catch {}
+if(introSeen) loaderEl.classList.add('is-done');
 (function loaderArt() {
   const c = $('#loader-canvas'), g = c.getContext('2d');
-  if (!g || staticMode) return;
+  if (!g || staticMode || introSeen) return;
   const t0 = performance.now();
   function frame(now) {
     if (loaderEl.classList.contains('is-done')) return;
@@ -141,7 +143,7 @@ setWork(0);
     $('#o-value').textContent = R(v.value) + (+v.value >= 20000 ? '+' : '');
     $('#o-leads').textContent = l.value; $('#o-close').textContent = c.value + '%';
     $('#o-year').textContent = R(month * 12);
-    $('#calc-contact').href = 'https://wa.me/27662412155?text=' + encodeURIComponent('Hi Position Xero, I would like to discuss '+R(month)+' per month in potential revenue.');
+    // Contact follows the reference contact page; no user-entered amounts leave the calculator.
     $('#o-month').textContent = `${R(month)}/mo · ${+cust.toFixed(1)} new customers/mo`;
   }
   [v, l, c].forEach((i) => i.addEventListener('input', upd)); setupCurrency(next => { currency = next; upd(); }); upd();
@@ -272,6 +274,11 @@ function frame(time) {
       r.reveals.forEach((el, i) => el.classList.toggle('is-on', staticMode || !gl || r.p > .02 + (i / n) * .55));
     }
   }
+  const intro=byName.intro, plain=staticMode||!gl;
+  const claim=$('.intro-claim'), stakes=$('.intro-stakes');
+  const cp=plain?1:1-sstep(.32,.52,intro.p), st=plain?1:sstep(.43,.65,intro.p);
+  claim.style.opacity=cp; claim.inert=cp<.02; stakes.style.opacity=st; stakes.inert=st<.02;
+  for(const name of ['mission','vision']){const r=byName[name];r.hud.style.setProperty('--title-fill',plain?1:sstep(.10,.42,r.p));}
   // work index
   // Portfolio HUD follows the scene ring, not the raw scroll.
   // Project copy follows the rendered ring position below.
@@ -304,7 +311,7 @@ function start() {
 addEventListener('resize', () => { measure(); chapterRanges(); lenis.resize(); });
 
 /* wait for fonts + textures (cap at 6s so a slow image never blocks the page) */
-const minShow = new Promise((r) => setTimeout(r, reduce ? 200 : 1700));
+const minShow = new Promise((r) => setTimeout(r, introSeen || reduce ? 0 : 1700));
 const fontsReady = Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
 const texReady = new Promise(resolve => {
   if (!gl || loadP >= 1) return resolve();
@@ -315,5 +322,5 @@ const texReady = new Promise(resolve => {
 start();
 Promise.all([minShow, fontsReady, texReady]).then(() => {
   barEl.style.width = '100%';
-  setTimeout(() => { loaderEl.classList.add('is-done'); document.body.classList.add('is-ready'); lenis.start(); measure(); chapterRanges(); }, 250);
+  setTimeout(() => { loaderEl.classList.add('is-done'); try{sessionStorage.setItem('rebuild-intro-seen','1')}catch{} document.body.classList.add('is-ready'); lenis.start(); measure(); chapterRanges(); }, 250);
 });

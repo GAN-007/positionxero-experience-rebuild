@@ -32,3 +32,5 @@ npm run build
 
 ## Reference parity pass
 Browser inspection identified the mobile navigation, linked portfolio, calculator ranges, pricing presentation, markets, blog links, footer and independent canvas outro as gaps. These are now implemented. The USD display uses an illustrative fixed 0.10 multiplier matching the reference pricing convention, not a live FX rate. Blog illustrations and outro are independently drawn, not copied from the original bundle. Analytics identifiers are intentionally not replicated. GPU visual parity still requires a WebGL2-enabled browser.
+
+The supplied browser-saved HTML establishes a 100 × 88 header/fallback polygon and a 237 × 206 closing polygon, with different notch coordinates. The shared geometry module models both, with automated checks. The initial statement now fades into a claim and then a stakes beat. Original external CSS/JS files and binary assets are not included in that single HTML file; the three.js scene remains an independent approximation.
