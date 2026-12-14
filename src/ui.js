@@ -2,32 +2,14 @@ import { gsap } from './scroll.js';
 import { SplitText } from 'gsap/SplitText';
 import { calculateRevenue } from './revenue.js';
 import { formatAmount } from './currency.js';
-import { projectURL } from './experience-ui.js';
 gsap.registerPlugin(SplitText);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-export const WORK_COPY = [
-  { kicker: 'AI systems', sub: 'Automation + custom builds', name: 'Cognexa', url: 'https://www.cognexa.co.za', desc: 'Our own AI company: the automation and custom AI builds behind the AI-search work that ships with every engagement here.', tags: ['automation', 'ai-search', 'custom-ai'] },
-  { kicker: 'Online quotes', sub: 'Configurator + paid search', name: 'Tiny Homes SA', desc: 'Prefab homes specced, priced and enquired for without a showroom visit.', tags: ['lead-gen', 'e-commerce', 'paid-ads'] },
-  { kicker: 'Online orders', sub: 'Store + social demand', name: 'Otaku Kulture', desc: 'Anime and car-culture merch sold to a fandom that scrolls first and checks out fast.', tags: ['e-commerce', 'paid-ads', 'seo'] },
-  { kicker: 'WhatsApp bookings', sub: 'Local SEO + booking', name: 'Cajee Botes', desc: 'Orthotics, prosthetics and compression care: assessments booked on WhatsApp, found locally.', tags: ['healthcare', 'local-seo', 'booking'] },
-  { kicker: 'Online store', sub: 'Custom Shopify + SEO', name: 'Vital Socks', desc: 'Compression socks for nurses, runners and long office days, with a fit finder that sizes every pair by the ankle.', tags: ['e-commerce', 'web-design', 'seo'] },
-  { kicker: 'Quote requests', sub: 'Industrial site + local SEO', name: 'Austek Engineering', desc: 'Coded welding and stainless steel fabrication for Gauteng’s production plants, with every service set out and a quote request one click away.', tags: ['industrial', 'web-design', 'local-seo'] },
-  { kicker: 'Booked calls', sub: '3D site + SEO', name: 'Peak Leads', desc: 'Lead generation for South African trades: a scroll-driven 3D site, a page for every service and a call booking flow.', tags: ['lead-gen', 'web-design', 'seo'] },
-];
-
-export function buildDom() {
-  $('.works-items').innerHTML = WORK_COPY.map((w, i) => `
-    <article class="works-item" data-work-item="${i}">
-      <div class="works-item__info"><span class="works-item__result"><b>${w.kicker}</b> <i>${w.sub}</i></span></div>
-      <h2 class="works-item__title"><a href="${projectURL(i)}" tabindex="-1">${w.name}</a></h2>
-      <p class="works-item__desc">${w.desc}</p>
-      <ul class="works-item__cats">${w.tags.map((t) => `<li>${t}</li>`).join('')}</ul>
-    </article>`).join('');
-  $('.works-scroll').innerHTML = WORK_COPY.map(() => '<div class="works-scroll__item"></div>').join('');
-}
+/* The project copy, the work-scroll items and the service items now ship in the page markup
+   (taken from the original). Kept as a hook in case a build needs to generate them. */
+export function buildDom() {}
 
 /* project copy: titles split into characters that rise in, older ones fall away */
 export class WorksLayer {
@@ -58,7 +40,7 @@ export class WorksLayer {
 /* light-chapter blocks: the outlined title draws itself, then fills; lines and markers follow */
 class MV {
   constructor(root) {
-    this.root = root; this.lines = $$('.mv__line', root); this.markers = $$('.mv__marker', root);
+    this.root = root; this.lines = $$('.mv__line, .mv__col', root); this.markers = $$('.mv__col > i', root);
     this.ttl = $('.mv__ttl-text', root); this.en = $('.mv__en', root); this.in = 0; this.mag = 0;
     const len = this.ttl.getComputedTextLength?.() || 1800; this.len = Math.ceil(len) + 40;
     this.ttl.style.strokeDasharray = this.len; this.ttl.style.strokeDashoffset = this.len;

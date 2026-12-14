@@ -3,7 +3,7 @@ import { ScrollManager, ScrollTrigger } from './scroll.js';
 import { buildDom, WorksLayer, Mission, Vision, CalcView, Calculator, ServiceLayer, Cognexa, Rail, Hud, BinaryTrail } from './ui.js';
 import { Loader, Outro } from './fx.js';
 import { Engine } from './gl/engine.js';
-import { setupMenu, setupCurrency } from './experience-ui.js';
+import { setupMenu, setupCurrency, setupHeader } from './experience-ui.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 769;
@@ -38,6 +38,7 @@ async function boot() {
   const rail = new Rail(sm); new Outro();
   setupMenu(sm.lenis);
   setupCurrency((c) => calculator.setCurrency(c));
+  const header = setupHeader(() => sm.scroll);
   const trail = coarse ? null : new BinaryTrail($('.content-wrap'));
 
   // nav jumps go through Lenis so snapping and progress stay coherent
@@ -64,7 +65,7 @@ async function boot() {
     svc.setProgress(p.serviceIn);
     const step = (p.serviceProgress * 7 + 1) / 2, idx = Math.max(0, Math.min(2, Math.round(step) - 1));
     if (['service', 'service_in', 'cognexa'].includes(sm.section) && p.serviceIn > .9 && (!ok || engine.cover > .97)) idx === 2 ? svc.hideAll() : svc.show(idx);
-    cg.update(p.cognexa, sm.section); rail.update(sm.section); trail?.update(sm.section, dt);
+    cg.update(p.cognexa, sm.section); rail.update(sm.section); trail?.update(sm.section, dt); header();
   };
   requestAnimationFrame(frame);
 

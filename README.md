@@ -43,3 +43,12 @@ The camera's projection matrix is lerped from perspective to orthographic throug
 - **Calculator:** reference ranges (R250–R20,000, 5–100 leads, 1–50%), live `aria-valuetext`, polite live region, ZAR/USD switch. The USD view uses an illustrative fixed 0.10 multiplier matching the reference's pricing display, not a live FX rate.
 - **Navigation & content:** mobile menu dialog (focus returns to the toggle, scroll locked while open), real outbound links for packages, blog posts, projects and service pages, markets section, three-column footer, blog card art drawn in CSS.
 - Analytics identifiers from the original are intentionally not replicated.
+
+## Markup from the saved reference page
+`index.html` is now assembled from the original page's own markup (a browser-saved copy of `/experience`): header with the hamburger and slide-in side menu, the loader shell, every fixed content layer (kv intro, news HUD, scroll cue, hero claim and stakes, project list, Position Zero, calculator, The First 90 Days, services, the Cognexa frame with its corner crosses and drawn rect lines), the chapter rail, the scroll runways with their original heights, the full ledger copy (founders, problem, services hub, why us, process, industries, markets, latest posts with their Unsplash thumbnails), the outro offer and the four-column footer.
+
+Adapted rather than copied verbatim:
+- runtime state the original's scripts had written into the saved DOM (inline opacities, SplitText character spans, `data-current`) is stripped, so the rebuild's own controllers drive it;
+- the head keeps the original description, Open Graph and Twitter tags and the same intro-once and currency-detection scripts (`px-currency`, `html.px-zar` / `html.px-usd`, time zone → language fallback), but adds `noindex` and a canonical link to the original; analytics (GA, Clarity) and the original's JSON-LD identity markup are left out;
+- prices carry their rand value (`data-zar`) so the ZAR/USD switch can reformat them; USD shows cents only when there are any;
+- assets that the saved page held as local files point to their public URLs.
