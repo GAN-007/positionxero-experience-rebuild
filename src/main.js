@@ -1,5 +1,7 @@
 import './style.css';
 import Lenis from 'lenis';
+import { setupMenu, setupOutro, setupCurrency, projectURL } from './experience-ui.js';
+import { formatAmount } from './currency.js';
 import { calculateRevenue } from './revenue.js';
 import { createScene, WORKS } from './scene.js';
 
@@ -59,6 +61,8 @@ let loadP = 0;
 /* ---------------------------------------------------------------- scroll */
 const lenis = new Lenis({ lerp: reduce ? 1 : 0.085, smoothWheel: !reduce, syncTouch: false });
 lenis.stop();
+setupMenu(lenis);
+setupOutro(reduce);
 let scrollY = window.scrollY;
 addEventListener('scroll', () => { if (staticMode) scrollY = window.scrollY; }, { passive: true });
 lenis.on('scroll', ({ scroll }) => { scrollY = scroll; });
@@ -95,7 +99,7 @@ $$('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
 }));
 $$('a[href^="#"]:not([data-jump])').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href'); if (id.length < 2) return;
-  const t = $(id); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { offset: -70, duration: 1.6, immediate: staticMode });
+  const t = document.getElementById(id.slice(1)); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { offset: -70, duration: 1.6, immediate: staticMode });
 }));
 
 /* works HUD */
@@ -117,7 +121,7 @@ function setWork(i) {
   if (i === wIdx) return; wIdx = i;
   const w = WORKS[i];
   $('#w-kicker').textContent = w.kicker; $('#w-sub').textContent = w.sub;
-  $('#w-name').textContent = w.name; $('#w-desc').textContent = w.desc;
+  $('#w-name').textContent = w.name; $('#w-name').href = projectURL(i); const preview = $('#work-preview'); preview.style.setProperty('--preview-accent',w.accent); preview.textContent = w.name + ' / ' + w.kicker; $('#w-desc').textContent = w.desc;
   $('#w-tags').innerHTML = w.tags.map((t) => `<li>${t}</li>`).join('');
   const card = $('#work-card'); card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
   [...wDots.children].forEach((d, k) => { d.classList.toggle('is-on', k === i); d.firstElementChild.setAttribute('aria-pressed', String(k === i)); });
@@ -127,16 +131,20 @@ setWork(0);
 /* calculator */
 (function calc() {
   const v = $('#i-value'), l = $('#i-leads'), c = $('#i-close');
-  const R = (n) => 'R' + Math.round(n).toLocaleString('en-ZA').replace(/\s| /g, ',');
+  let currency = 'ZAR';
+  const legacyFormat = (n) => 'R' + Math.round(n).toLocaleString('en-ZA').replace(/\s| /g, ',');
+  const R = n => formatAmount(n, currency);
   function upd() {
+    $('#calc-min').textContent=R(250); $('#calc-max').textContent=R(20000)+'+';
     [v, l, c].forEach((i) => i.style.setProperty('--fill', ((i.value - i.min) / (i.max - i.min)) * 100 + '%'));
     const { customers: cust, monthly: month } = calculateRevenue(+v.value, +l.value, +c.value);
-    $('#o-value').textContent = R(v.value) + (+v.value >= 25000 ? '+' : '');
+    $('#o-value').textContent = R(v.value) + (+v.value >= 20000 ? '+' : '');
     $('#o-leads').textContent = l.value; $('#o-close').textContent = c.value + '%';
     $('#o-year').textContent = R(month * 12);
+    $('#calc-contact').href = 'https://wa.me/27662412155?text=' + encodeURIComponent('Hi Position Xero, I would like to discuss '+R(month)+' per month in potential revenue.');
     $('#o-month').textContent = `${R(month)}/mo · ${+cust.toFixed(1)} new customers/mo`;
   }
-  [v, l, c].forEach((i) => i.addEventListener('input', upd)); upd();
+  [v, l, c].forEach((i) => i.addEventListener('input', upd)); setupCurrency(next => { currency = next; upd(); }); upd();
 })();
 
 /* ---------------------------------------------------------------- binary trail */
@@ -265,7 +273,7 @@ function frame(time) {
     }
   }
   // work index
-  const wp = clamp(byName.works.p);
+  // Portfolio HUD follows the scene ring, not the raw scroll.
   // Project copy follows the rendered ring position below.
   // services crossfade
   const sp = byName.service.p;
@@ -283,7 +291,7 @@ function frame(time) {
     const on = b.dataset.to === active; b.classList.toggle('is-active', on); if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     const [a, z] = chapterSpan[b.dataset.to]; b.style.setProperty('--p', (clamp((y - a) / Math.max(1, z - a)) * 100).toFixed(1) + '%');
   });
-  if (active !== lastChapter) { lastChapter = active; const btn = chapterBtns.find((b) => b.dataset.to === active); if (mobile && btn) { const rail = $('#chapters'); rail.scrollTo({ left: btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2, behavior: staticMode ? 'instant' : 'smooth' }); } }
+  if (active !== lastChapter) { lastChapter = active; const btn = chapterBtns.find((b) => b.dataset.to === active); if (matchMedia('(max-width: 768px)').matches && btn) { const rail = $('#chapters'); rail.scrollTo({ left: btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2, behavior: staticMode ? 'instant' : 'smooth' }); } }
 
   if (gl && !document.hidden) { const actual = gl.render(y, targets(y), v < .995 && y < ledgerTop + vh * .2); if (actual !== undefined && byName.works.p >= 0 && byName.works.p <= 1) setWork(Math.round(clamp(actual, 0, WORKS.length - 1))); }
   requestAnimationFrame(frame);

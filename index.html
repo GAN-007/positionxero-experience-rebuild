@@ -11,7 +11,7 @@
 </head>
 <body id="top">
 <noscript><style>.loader,#gl,#trail,#veil,.chapters{display:none!important}.runway{height:auto!important}.hud{position:relative!important;height:auto!important;opacity:1!important;visibility:visible!important}.hud--light{background:#eaf2f6}.svc{position:relative!important;opacity:1!important}.intro__line,.principles li,.phases>div{opacity:1!important;transform:none!important}</style><p style="padding:80px 20px 20px">The interactive 3D scene requires JavaScript. The page content is available below.</p></noscript>
-<a class="skip" href="#ledger">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 
 <!-- Loader -->
 <div class="loader" id="loader">
@@ -31,7 +31,9 @@
     <a href="https://www.positionxero.com/packages">Packages</a><a href="#blog">Blog</a><a href="#works" data-jump="works">Work</a><a href="#founders">About</a><a href="#cognexa" data-jump="cognexa">Cognexa</a>
   </nav>
   <a class="pill pill--heat" href="https://wa.me/27662412155">WhatsApp us</a>
+  <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span></span><span></span></button>
 </header>
+<dialog class="site-menu" id="site-menu" aria-labelledby="menu-title"><div class="menu-panel"><div class="menu-head"><h2 id="menu-title">Explore</h2><button id="menu-close" type="button" aria-label="Close menu">×</button></div><nav aria-label="Site navigation"><a href="https://www.positionxero.com/">Home</a><a href="https://www.positionxero.com/packages">Packages</a><a href="https://www.positionxero.com/how-we-work">How we work</a><a href="https://www.positionxero.com/web-design-south-africa">Web development</a><a href="https://www.positionxero.com/seo-south-africa">SEO</a><a href="https://www.positionxero.com/packages#more">Additional services</a><a href="https://www.positionxero.com/blog/">Blog</a><a href="https://www.positionxero.com/work">Work</a><a href="https://www.positionxero.com/about">About</a><a href="https://www.cognexa.co.za/">Cognexa</a><a href="https://www.positionxero.com/contact">Contact</a></nav><a class="pill pill--heat" href="https://wa.me/27662412155">WhatsApp us</a><div class="menu-social"><a href="https://www.instagram.com/positionxero">Instagram</a><a href="https://www.facebook.com/profile.php?id=61596318826336">Facebook</a><a href="https://www.tiktok.com/@positionxero">TikTok</a><a href="https://www.linkedin.com/company/position-xero/">LinkedIn</a></div></div></dialog>
 
 <nav class="chapters" id="chapters" aria-label="Chapters">
   <button data-to="kv">Demand</button>
@@ -42,15 +44,16 @@
   <button data-to="service">Services</button>
 </nav>
 
-<main>
+<main id="main" tabindex="-1">
   <!-- ===== KV / Hero ===== -->
   <section class="runway runway--kv" data-chapter="kv" style="--len:100">
     <div class="hud hud--kv" data-hud="kv">
       <div class="kv__left">
         <p class="eyebrow eyebrow--rule">Specialists in</p>
-        <h1 class="kv__title">Web design <em>and SEO.</em></h1>
+        <h1 class="kv__title">Web design <em>and SEO.</em><span class="hero-region">For South African businesses</span></h1>
         <p class="kv__sub">Websites that bring in enquiries, and search work that gets you found.</p>
         <ul class="tags tags--mono"><li>Web development</li><li>Search &amp; AI visibility</li><li>Lead systems</li></ul>
+        <p class="hero-position">Be the business that appears first in search and AI answers.</p><a class="hero-cta" href="https://www.positionxero.com/packages">Explore free website packages ↗</a>
       </div>
       <aside class="news">
         <p class="news__label">News</p>
@@ -75,10 +78,10 @@
   <!-- ===== Works ===== -->
   <section class="runway runway--works" id="works" data-chapter="works" style="--len:630">
     <div class="hud hud--works" data-hud="works">
-      <p class="eyebrow">Selected work <span aria-hidden="true">↗</span></p>
+      <p class="eyebrow"><a href="https://www.positionxero.com/work">Selected work <span aria-hidden="true">↗</span></a></p>
       <div class="work" id="work-card">
         <h2 class="work__kicker"><span id="w-kicker">AI systems</span><small id="w-sub">Automation + custom builds</small></h2>
-        <h3 class="work__name" id="w-name">Cognexa</h3>
+        <h3 class="work__name"><a id="w-name" href="https://www.cognexa.co.za/">Cognexa</a></h3><div id="work-preview" class="work-preview" aria-hidden="true"></div>
         <p class="work__desc" id="w-desc"></p>
         <ul class="tags" id="w-tags"></ul>
       </div>
@@ -109,24 +112,24 @@
   <section class="runway runway--calc" data-chapter="calc" style="--len:260">
     <div class="hud hud--light hud--calc" data-hud="calc">
       <form class="calc" id="calc" onsubmit="return false">
-        <p class="eyebrow eyebrow--heat">Free tool</p>
+        <p class="eyebrow eyebrow--heat">Free tool</p><div class="currency-switch" role="group" aria-label="Display currency"><button type="button" data-currency="ZAR" aria-pressed="true">ZAR</button><button type="button" data-currency="USD" aria-pressed="false">USD</button></div>
         <h2>How much revenue are missed leads costing you?</h2>
         <p class="calc__lead">Set your own three numbers to see what a month of qualified leads would be worth to your business.</p>
         <label>What’s a new customer worth to you?<output id="o-value">R2,500</output>
-          <input type="range" id="i-value" min="250" max="25000" step="250" value="2500" />
-          <span class="calc__range"><i>R250</i><i>R25,000+</i></span></label>
+          <input type="range" id="i-value" min="250" max="20000" step="250" value="2500" />
+          <span class="calc__range"><i id="calc-min">R250</i><i id="calc-max">R20,000+</i></span></label>
         <label>How many qualified leads a month?<output id="o-leads">30</output>
-          <input type="range" id="i-leads" min="1" max="100" step="1" value="30" />
-          <span class="calc__range"><i>1</i><i>100</i></span></label>
+          <input type="range" id="i-leads" min="5" max="100" step="1" value="30" />
+          <span class="calc__range"><i>5</i><i>100</i></span></label>
         <label>What share of them do you close?<output id="o-close">15%</output>
-          <input type="range" id="i-close" min="1" max="60" step="1" value="15" />
-          <span class="calc__range"><i>1%</i><i>60%</i></span></label>
+          <input type="range" id="i-close" min="1" max="50" step="1" value="15" />
+          <span class="calc__range"><i>1%</i><i>50%</i></span></label>
         <div class="calc__result" aria-live="polite" aria-atomic="true">
           <p class="calc__big"><strong id="o-year">R135,000</strong><span>/year</span></p>
           <p class="calc__note">In revenue at the numbers you entered</p>
           <p class="calc__mono" id="o-month">R11,250/mo · 4.5 new customers/mo</p>
-          <p class="calc__fine">This is arithmetic on the three numbers above (customer value × leads × close rate), not a projection of what we would deliver.</p>
-          <a class="calc__cta" href="#cta">Talk through your numbers →</a>
+          <p class="calc__fine">This is arithmetic, not a forecast. If your close rate is unknown, start by <a href="https://www.positionxero.com/blog/conversion-tracking-for-lead-generation">measuring enquiries</a>.</p>
+          <a class="calc__cta" id="calc-contact" href="https://wa.me/27662412155">Talk through your numbers →</a>
         </div>
       </form>
     </div>
@@ -176,7 +179,7 @@
     <div class="hud hud--cognexa" data-hud="cognexa">
       <div class="cg__frame">
         <p class="eyebrow eyebrow--signal">Where our AI search work comes from</p>
-        <h2 class="cg__title">Cognexa<span class="cg__arrow">↗</span></h2>
+        <h2 class="cg__title"><a href="https://www.cognexa.co.za/">Cognexa<span class="cg__arrow" aria-hidden="true">↗</span></a></h2>
         <p class="cg__text">We build AI systems for a living. That’s our second company, <a href="https://cognexa.co.za/">cognexa.co.za</a>. It’s why optimising for AI search (ChatGPT, Perplexity, Google AI Overviews) ships with every engagement here instead of appearing as a line item.</p>
         <ul class="cg__list"><li>Automation</li><li>AI search optimisation</li><li>Custom AI builds</li></ul>
       </div>
@@ -200,7 +203,7 @@
         <div>
           <p>Position Xero is founder-led: Ronnie James Botes and Keegan Shane Haumann started it and still run it. Before this, they worked inside an international company whose whole business was lead generation, web development and SEO. Keegan came from full-stack development, Ronnie from web builds and SEO.</p>
           <p>The AI edge comes from the second company, <a href="#cognexa">Cognexa</a>, which builds AI solutions for businesses — so optimising for AI search comes as standard here instead of as an add-on.</p>
-          <blockquote>Don’t take our word for it. Audit us: run positionxero.com through any SEO auditor and you’ll find the on-page work in top shape and a weak backlink grade. Link authority compounds with age, content and real citations — watch it climb.</blockquote>
+          <blockquote>Don’t take our word for it. Audit us: run positionxero.com through any SEO auditor and you’ll find the on-page work in top shape and a weak backlink grade. Link authority compounds with age, content and real citations — watch it climb.</blockquote><p class="founder-actions"><a href="https://www.seoptimer.com/">Audit the site ↗</a> · <a href="https://www.positionxero.com/how-we-work">First 90 days ↗</a></p><p class="btnrow"><a class="pill pill--ghost" href="https://www.positionxero.com/about">Our story →</a><a class="pill pill--heat" href="https://www.positionxero.com/contact">Work with us →</a></p>
         </div>
       </div>
     </section>
@@ -219,9 +222,9 @@
       <p class="eyebrow eyebrow--signal">What we do</p>
       <h2>Services</h2>
       <div class="grid3">
-        <article class="card"><h3>Web development</h3><p>Fast, hand-coded sites and landing pages with every call and form tracked.</p><a href="https://www.positionxero.com/services">Explore web development →</a></article>
+        <article class="card"><h3>Web development</h3><p>Fast, hand-coded sites and landing pages with every call and form tracked.</p><a href="https://www.positionxero.com/web-design-south-africa">Explore web development →</a></article>
         <article class="card"><h3>SEO</h3><p>Technical, on-page and local SEO so you show up where nearby buyers search.</p><a href="https://www.positionxero.com/seo">Explore SEO →</a></article>
-        <article class="card"><h3>LLM SEO</h3><p>Content and structure that get you named in ChatGPT, Perplexity and AI Overviews.</p><a href="https://www.positionxero.com/seo">Explore LLM SEO →</a></article>
+        <article class="card"><h3>LLM SEO</h3><p>Content and structure that get you named in ChatGPT, Perplexity and AI Overviews.</p><a href="https://www.positionxero.com/ai-seo-south-africa">Explore LLM SEO →</a></article>
         <article class="card"><h3>Something bigger</h3><p>Online stores, bigger or multi-location websites and immersive builds, priced on your brief.</p><a href="https://www.positionxero.com/contact">Tell us what you need →</a></article>
         <article class="card"><h3>Google Ads</h3><p>Search, Display, Shopping and YouTube for when you need leads sooner than SEO can bring them, sent to a page built to convert.</p><a href="https://www.positionxero.com/contact">Priced on your brief →</a></article>
         <article class="card"><h3>Meta Ads</h3><p>Facebook &amp; Instagram campaigns that target your exact buyer persona and turn scrollers into qualified leads.</p><a href="https://www.positionxero.com/contact">Priced on your brief →</a></article>
@@ -250,32 +253,33 @@
     </section>
 
     <section class="lg">
-      <p class="eyebrow eyebrow--heat">Industries &amp; markets</p>
+      <p class="eyebrow eyebrow--heat">Industries</p>
       <h2>Who we build for</h2>
       <ul class="chips chips--lg"><li>Service businesses</li><li>Healthcare</li><li>Online stores</li><li>Industrial</li></ul>
-      <p class="muted">Pretoria · Centurion · Johannesburg · across South Africa</p>
+      <p class="muted">Service businesses and trades · Healthcare practices · Online stores · Industrial and engineering</p>
     </section>
 
+    <section class="lg" id="markets"><p class="eyebrow eyebrow--signal">Markets</p><h2>Where we work</h2><p class="section-lead">Based in Centurion, working with businesses throughout South Africa.</p><div class="grid3"><a class="card card--link" href="https://www.positionxero.com/seo-south-africa"><h3>SEO across South Africa</h3><p>Local visibility and AI search for service businesses.</p><span class="card-action">Explore →</span></a><a class="card card--link" href="https://www.positionxero.com/web-design-south-africa"><h3>South African web development</h3><p>Hand-coded sites designed to convert.</p><span class="card-action">Explore →</span></a><a class="card card--link" href="https://www.positionxero.com/packages#more"><h3>Click-to-WhatsApp advertising</h3><p>Campaigns that start customer conversations.</p><span class="card-action">Explore →</span></a><a class="card card--link" href="https://www.positionxero.com/web-design-pretoria"><h3>Pretoria & Centurion</h3><p>Web development for businesses in the capital region.</p><span class="card-action">Explore →</span></a><a class="card card--link" href="https://www.positionxero.com/web-design-johannesburg"><h3>Johannesburg & East Rand</h3><p>Lead-focused sites for Gauteng businesses.</p><span class="card-action">Explore →</span></a><a class="card card--link" href="https://www.positionxero.com/ai-seo-south-africa"><h3>AI SEO in South Africa</h3><p>Build discoverability across search engines and AI answers.</p><span class="card-action">Explore →</span></a></div></section>
     <section class="lg" id="blog">
       <p class="eyebrow eyebrow--signal">From the blog</p>
       <h2>Guides</h2>
       <div class="grid3">
-        <a class="card card--link" href="https://www.positionxero.com/blog"><h3>Getting visitors but no enquiries?</h3><p>Where they drop off and what to fix first.</p></a>
-        <a class="card card--link" href="https://www.positionxero.com/blog"><h3>What does web design cost in South Africa?</h3><p>Honest price ranges and what moves them.</p></a>
-        <a class="card card--link" href="https://www.positionxero.com/blog"><h3>AI SEO, explained</h3><p>How businesses get named in AI answers.</p></a>
+        <a class="card card--link" href="https://www.positionxero.com/blog/website-visitors-no-enquiries"><div class="blog-art blog-art--leads" aria-hidden="true">01 / LEADS <b>↗</b></div><h3>Getting visitors but no enquiries?</h3><p>Where they drop off and what to fix first.</p></a>
+        <a class="card card--link" href="https://www.positionxero.com/web-design-prices-south-africa"><div class="blog-art blog-art--cost" aria-hidden="true">02 / PRICING <b>R</b></div><h3>What does web design cost in South Africa?</h3><p>Honest price ranges and what moves them.</p></a>
+        <a class="card card--link" href="https://www.positionxero.com/blog/what-is-ai-seo"><div class="blog-art blog-art--ai" aria-hidden="true">03 / AI SEARCH <b>✳</b></div><h3>AI SEO, explained</h3><p>How businesses get named in AI answers.</p></a>
       </div>
     </section>
 
-    <section class="lg cta" id="cta">
+    <section class="outro-stage" id="cta"><canvas id="outro-glow" aria-hidden="true"></canvas><canvas id="outro-mark" aria-hidden="true"></canvas><div class="lg cta outro-content">
       <h2>Your website, built free.</h2>
-      <p>Then hosting and care from R499/month. AI SEO packages from R999/month.</p>
+      <p>Hosting and ongoing care from <span data-zar="499">R499</span>/month. AI SEO from <span data-zar="999">R999</span>/month.</p>
       <p class="btnrow"><a class="pill pill--heat pill--lg" href="https://wa.me/27662412155">WhatsApp us</a><a class="pill pill--ghost pill--lg" href="https://www.positionxero.com/packages">See the packages</a></p>
-    </section>
+    <p>Or call <a class="phone-link" href="tel:+27662412155">+27 66 241 2155</a></p><p class="muted">Centurion, Gauteng · Replies within 24 hours</p></div></section>
 
     <footer class="foot">
       <div class="foot__brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h8l4 6 4-6h8l-8 12 8 12h-8l-4-6-4 6H4l8-12z"/></svg> POSITION XERO</div>
-      <nav><a href="https://www.positionxero.com/packages">Packages</a><a href="#blog">Blog</a><a href="#works">Work</a><a href="#founders">About</a><a href="#cognexa">Cognexa</a></nav>
-      <p class="foot__note">Independent rebuild for a hiring exercise. Content and brand belong to Position Xero. © 2026 Position Xero.</p>
+      <div class="footer-columns"><nav aria-label="Company"><h3>Company</h3><a href="https://www.positionxero.com/">Home</a><a href="https://www.positionxero.com/packages">Packages</a><a href="https://www.positionxero.com/how-we-work">How we work</a><a href="https://www.positionxero.com/web-design-south-africa">Web development</a><a href="https://www.positionxero.com/seo-south-africa">SEO</a><a href="https://www.positionxero.com/packages#more">Additional services</a><a href="https://www.positionxero.com/blog/">Blog</a><a href="https://www.positionxero.com/work">Work</a><a href="https://www.positionxero.com/about">About</a><a href="https://www.cognexa.co.za/">Cognexa</a><a href="https://www.positionxero.com/contact">Contact</a></nav><nav aria-label="Markets"><h3>Markets</h3><a href="https://www.positionxero.com/seo-south-africa">SEO across South Africa</a><a href="https://www.positionxero.com/web-design-south-africa">South African web development</a><a href="https://www.positionxero.com/web-design-pretoria">Pretoria & Centurion</a><a href="https://www.positionxero.com/web-design-johannesburg">Johannesburg & East Rand</a><a href="https://www.positionxero.com/ai-seo-south-africa">AI SEO in South Africa</a><a href="tel:+27662412155">+27 66 241 2155</a></nav><nav aria-label="Social"><h3>Social</h3><a href="https://www.instagram.com/positionxero">Instagram</a><a href="https://www.facebook.com/profile.php?id=61596318826336">Facebook</a><a href="https://www.tiktok.com/@positionxero">TikTok</a><a href="https://www.linkedin.com/company/position-xero/">LinkedIn</a><a href="https://www.sortlist.com/agency/position-xero">Sortlist</a><a href="https://www.positionxero.com/web-design-prices-south-africa">Web design prices</a></nav></div>
+      <p class="foot__legal"><a href="https://www.positionxero.com/privacy-policy">Privacy policy</a> · <a href="https://www.positionxero.com/terms">Terms</a> · <a href="https://www.positionxero.com/contact">Contact</a></p><p class="foot__note">Independent rebuild for a hiring exercise. Content and brand belong to Position Xero. © 2026 Position Xero.</p>
     </footer>
   </div>
 </main>

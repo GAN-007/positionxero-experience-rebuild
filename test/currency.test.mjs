@@ -1,0 +1,1 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {formatAmount} from '../src/currency.js';test('rand formatting',()=>assert.equal(formatAmount(135000),'R135,000'));test('demonstration USD convention',()=>assert.equal(formatAmount(499,'USD'),'$49.90'));test('invalid numbers',()=>assert.throws(()=>formatAmount(NaN),RangeError));

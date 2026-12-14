@@ -29,3 +29,6 @@ npm ci
 npm test
 npm run build
 ```
+
+## Reference parity pass
+Browser inspection identified the mobile navigation, linked portfolio, calculator ranges, pricing presentation, markets, blog links, footer and independent canvas outro as gaps. These are now implemented. The USD display uses an illustrative fixed 0.10 multiplier matching the reference pricing convention, not a live FX rate. Blog illustrations and outro are independently drawn, not copied from the original bundle. Analytics identifiers are intentionally not replicated. GPU visual parity still requires a WebGL2-enabled browser.
